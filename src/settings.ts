@@ -1,5 +1,6 @@
 import { App, PluginSettingTab, Setting } from "obsidian";
 import type ClaudeObsidianPlugin from "./main";
+import { DEFAULT_GITHUB_TEMPLATE } from "./lib/github";
 
 export type Provider = "claude" | "ollama";
 
@@ -26,6 +27,14 @@ export interface PluginSettings {
   dailyDateFormat: string;
   carryHeading: string;
   markCarried: boolean;
+  // Project dashboard
+  projectsFolder: string;
+  projectStatuses: string;
+  hideShipped: boolean;
+  // GitHub notes
+  githubFolder: string;
+  githubToken: string;
+  githubTemplate: string;
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -47,6 +56,12 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   dailyDateFormat: "YYYY-MM-DD",
   carryHeading: "## Carry-Forward",
   markCarried: false,
+  projectsFolder: "Projects",
+  projectStatuses: "Active, Blocked, Shipped",
+  hideShipped: false,
+  githubFolder: "GitHub",
+  githubToken: "",
+  githubTemplate: DEFAULT_GITHUB_TEMPLATE,
 };
 
 /** Splits "a, b ,c" into ["a","b","c"]. */
@@ -175,6 +190,60 @@ export class PluginSettingsTab extends PluginSettingTab {
         t.setValue(s.markCarried).onChange(async (v) => {
           s.markCarried = v;
           await this.plugin.saveSettings();
+        })
+      );
+
+    // ----- Project dashboard -----
+    new Setting(containerEl).setName("Project dashboard").setHeading();
+    this.text("Projects folder", "Notes in this folder (and subfolders) are shown as projects.", "projectsFolder", "Projects");
+    this.text(
+      "Status groups",
+      "Comma-separated, in display order. Matches the `status` property (case-insensitive). The last one is treated as 'done'.",
+      "projectStatuses",
+      "Active, Blocked, Shipped"
+    );
+    new Setting(containerEl)
+      .setName("Hide finished projects")
+      .setDesc("Hide the last status group (e.g. Shipped).")
+      .addToggle((t) =>
+        t.setValue(s.hideShipped).onChange(async (v) => {
+          s.hideShipped = v;
+          await this.plugin.saveSettings();
+          this.plugin.refreshDashboards();
+        })
+      );
+
+    // ----- GitHub notes -----
+    new Setting(containerEl).setName("GitHub notes").setHeading();
+    this.text("Destination folder", "Where imported repo / PR / issue notes are created.", "githubFolder", "GitHub");
+    new Setting(containerEl)
+      .setName("GitHub personal access token")
+      .setDesc("Optional. Needed for private repos and raises the rate limit from 60 to 5,000 requests/hour. A fine-grained, read-only token is enough. Stored in data.json.")
+      .addText((t) => {
+        t.inputEl.type = "password";
+        t.setPlaceholder("github_pat_...").setValue(s.githubToken).onChange(async (v) => {
+          s.githubToken = v.trim();
+          await this.plugin.saveSettings();
+        });
+      });
+    new Setting(containerEl)
+      .setName("Note template")
+      .setDesc(
+        "Placeholders: {{title}} {{url}} {{repo}} {{type}} {{status}} {{created}} {{imported}} {{author}} {{labels}} {{details}} {{description}}"
+      )
+      .addTextArea((t) => {
+        t.inputEl.rows = 12;
+        t.inputEl.addClass("co-template");
+        t.setValue(s.githubTemplate).onChange(async (v) => {
+          s.githubTemplate = v;
+          await this.plugin.saveSettings();
+        });
+      })
+      .addExtraButton((b) =>
+        b.setIcon("rotate-ccw").setTooltip("Reset to default").onClick(async () => {
+          s.githubTemplate = DEFAULT_GITHUB_TEMPLATE;
+          await this.plugin.saveSettings();
+          this.display();
         })
       );
   }

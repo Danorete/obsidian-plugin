@@ -23,3 +23,26 @@
 
 /* Batch frontmatter */
 .co-preview-count { color: var(--text-accent); font-weight: 600; }
+
+/* Project dashboard */
+.co-dashboard { padding: 8px; }
+.co-dash-header { display: flex; align-items: center; justify-content: space-between; }
+.co-dash-header h4 { margin: 0; }
+.co-dash-empty { color: var(--text-muted); font-size: var(--font-ui-small); }
+.co-dash-group { margin-top: 12px; }
+.co-dash-group-title { font-weight: 600; font-size: var(--font-ui-small); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); cursor: pointer; margin-bottom: 6px; }
+.co-status-blocked { color: var(--text-error); }
+.co-card { padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: var(--background-secondary); cursor: pointer; border: 1px solid transparent; }
+.co-card:hover { border-color: var(--interactive-accent); }
+.co-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.co-card-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co-priority { font-size: var(--font-ui-smaller); padding: 0 6px; border-radius: 999px; background: var(--background-modifier-hover); white-space: nowrap; }
+.co-priority-high, .co-priority-urgent, .co-priority-critical, .co-priority-1 { background: rgba(var(--color-red-rgb), 0.2); color: var(--color-red); }
+.co-priority-medium, .co-priority-2 { background: rgba(var(--color-orange-rgb), 0.2); color: var(--color-orange); }
+.co-progress { height: 6px; margin: 6px 0 4px; border-radius: 999px; background: var(--background-modifier-border); overflow: hidden; }
+.co-progress-fill { height: 100%; background: var(--interactive-accent); transition: width 0.3s ease; }
+.co-progress-fill.is-complete { background: var(--color-green); }
+.co-card-meta { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+/* GitHub template editor */
+.co-template { width: 100%; min-width: 300px; font-family: var(--font-monospace); font-size: var(--font-ui-smaller); }

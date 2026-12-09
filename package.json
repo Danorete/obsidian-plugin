@@ -1,6 +1,6 @@
 {
   "name": "claude-obsidian",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "AI chat, auto-summaries & tags (Claude or Ollama), flashcards, data/code explainers, CSV/JSON to tables, code snippet search, quick log, batch frontmatter edits and daily task carry-forward.",
   "main": "main.js",
   "scripts": {
