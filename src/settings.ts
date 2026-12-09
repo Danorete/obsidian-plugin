@@ -52,6 +52,8 @@ export interface PluginSettings {
   readmeFolder: string;
   staleTaskDays: number;
   staleTaskIgnore: string;
+  inboxFolder: string;
+  inboxIgnore: string;
   // @@fields
 }
 
@@ -96,6 +98,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   readmeFolder: "",
   staleTaskDays: 14,
   staleTaskIgnore: "Templates",
+  inboxFolder: "00 Inbox",
+  inboxIgnore: "Refresh log",
   // @@defaults
 };
 

@@ -131,3 +131,11 @@
 /* Stale task review */
 .co-stale .co-stale-text { font-size: 1.1em; font-weight: 600; margin-bottom: 4px; }
 .co-stale .co-stale-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* Inbox sorter */
+.co-inbox-all { margin-bottom: 12px; }
+.co-inbox-card { border: 1px solid var(--background-modifier-border); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
+.co-inbox-name { font-weight: 600; }
+.co-inbox-row { margin: 6px 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.co-inbox-props { font-size: var(--font-ui-small); color: var(--text-muted); }
+.co-inbox-buttons { display: flex; gap: 8px; margin-top: 6px; }

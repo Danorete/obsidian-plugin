@@ -122,3 +122,9 @@ Numbered steps: cleaning, analysis/modeling, visualization.
 Only if the note has enough to say how; otherwise a short "Coming soon".
 ## What I'd do next
 Plain, confident tone. No emojis. Output ONLY the Markdown.`;
+
+export const INBOX_SORT_SYSTEM = `You file notes from an Obsidian inbox into the user's existing structure.
+You get: the vault's FOLDERS, the TYPES in use with their usual properties, and a list of inbox NOTES (id, name, current properties, start of text).
+For each note decide where it belongs and what frontmatter it should have, following the vault's conventions.
+Return ONLY JSON: {"notes": [{"id": <id>, "folder": "<one of FOLDERS, or null to leave it in the inbox>", "type": "<one of TYPES, or a new short lowercase type only if none fits>", "properties": {"key": "value"}, "reason": "one short sentence"}]}
+Rules: use only folder paths exactly as listed. Fill properties only with facts from the note (company, role, link, class, date…), using the keys that type normally has. Leave unknown values out. If a note is a log, scratch or unclear, set folder to null.`;
