@@ -10,6 +10,7 @@ import { registerCarryForward } from "./features/carryForward";
 import { ProjectDashboardView, DASHBOARD_VIEW_TYPE, registerProjectDashboard } from "./features/projectDashboard";
 import { registerGitHubNotes } from "./features/githubNotes";
 import { registerJobAnalytics } from "./features/jobAnalytics";
+import { registerFollowUps } from "./features/followUps";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -44,6 +45,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerProjectDashboard(this);
     registerGitHubNotes(this);
     registerJobAnalytics(this);
+    registerFollowUps(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */

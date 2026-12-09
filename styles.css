@@ -74,3 +74,12 @@
 .co-an-ratecell .co-an-track { flex: 1; }
 .co-an-small { font-size: var(--font-ui-smaller); color: var(--text-faint); font-style: italic; }
 .co-an-notes { margin-top: 20px; font-size: var(--font-ui-small); color: var(--text-muted); }
+
+/* Follow-ups */
+.co-fu-list { display: flex; flex-direction: column; gap: 6px; max-height: 60vh; overflow-y: auto; }
+.co-fu-row { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; background: var(--background-secondary); }
+.co-fu-info { flex: 1; min-width: 0; }
+.co-fu-name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co-fu-reason { font-size: var(--font-ui-smaller); }
+.co-fu-actions { display: flex; gap: 4px; flex-shrink: 0; }
+.co-fu-actions button { font-size: var(--font-ui-smaller); padding: 2px 8px; }

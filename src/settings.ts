@@ -37,6 +37,9 @@ export interface PluginSettings {
   githubTemplate: string;
   // Job search
   jobStatsPath: string;
+  followUpDays: number;
+  followUpStatusBar: boolean;
+  followUpUnanswered: boolean;
   // @@fields
 }
 
@@ -66,6 +69,9 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   githubToken: "",
   githubTemplate: DEFAULT_GITHUB_TEMPLATE,
   jobStatsPath: "Dashboards/Job Search Analytics.md",
+  followUpDays: 14,
+  followUpStatusBar: true,
+  followUpUnanswered: true,
   // @@defaults
 };
 
