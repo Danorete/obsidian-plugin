@@ -1,6 +1,6 @@
-import { debounce, ItemView, normalizePath, TFile, WorkspaceLeaf } from "obsidian";
+import { debounce, ItemView, normalizePath, Notice, TFile, WorkspaceLeaf } from "obsidian";
 import type ClaudeObsidianPlugin from "../main";
-import { groupProjects, ProjectInput } from "../lib/projects";
+import { detectProjectSettings, groupProjects, ProjectInput } from "../lib/projects";
 import { splitList } from "../settings";
 
 export const DASHBOARD_VIEW_TYPE = "project-health-view";
@@ -71,15 +71,41 @@ export class ProjectDashboardView extends ItemView {
     return path.endsWith(".md") && path.startsWith(this.folder());
   }
 
-  render() {
+  /**
+   * If the configured projects folder doesn't exist (e.g. the default "Projects" in a vault that
+   * uses "03 Projects"), detect the folder and status values from `type: project` notes.
+   */
+  private async autoDetect(): Promise<boolean> {
+    const s = this.plugin.settings;
+    const folder = normalizePath(s.projectsFolder || "/");
+    if (folder === "/" || this.app.vault.getAbstractFileByPath(folder)) return false;
+    const detected = detectProjectSettings(
+      this.app.vault.getMarkdownFiles().map((f) => {
+        const fm = this.app.metadataCache.getFileCache(f)?.frontmatter;
+        return { path: f.path, type: fm?.type, status: fm?.status };
+      })
+    );
+    if (!detected) return false;
+    s.projectsFolder = detected.folder || "/";
+    s.projectStatuses = detected.statuses.join(", ");
+    await this.plugin.saveSettings();
+    new Notice(`Project dashboard: using "${s.projectsFolder}" with statuses ${s.projectStatuses}. Change this in settings.`);
+    return true;
+  }
+
+  async render() {
     if (!this.bodyEl) return;
+    await this.autoDetect();
     const { settings } = this.plugin;
     const statuses = splitList(settings.projectStatuses);
     const hidden = settings.hideShipped && statuses.length ? [statuses[statuses.length - 1]] : [];
 
-    const inputs: ProjectInput[] = this.app.vault
-      .getMarkdownFiles()
-      .filter((f) => this.isProjectPath(f.path))
+    let files = this.app.vault.getMarkdownFiles().filter((f) => this.isProjectPath(f.path));
+    // If the folder uses `type: project`, skip other notes in it (indexes, READMEs, …).
+    const typed = files.filter((f) => String(this.app.metadataCache.getFileCache(f)?.frontmatter?.type ?? "").toLowerCase() === "project");
+    if (typed.length) files = typed;
+
+    const inputs: ProjectInput[] = files
       .map((f) => {
         const cache = this.app.metadataCache.getFileCache(f);
         return {

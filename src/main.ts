@@ -1,5 +1,5 @@
 import { normalizePath, Notice, Plugin, TFile, TFolder } from "obsidian";
-import { DEFAULT_SETTINGS, PluginSettings, PluginSettingsTab } from "./settings";
+import { DEFAULT_SETTINGS, PluginSettings, PluginSettingsTab, SettingsSection } from "./settings";
 import { ChatView, CHAT_VIEW_TYPE } from "./features/chatView";
 import { registerAiFeatures } from "./features/ai";
 import { registerTableConverter } from "./features/tableConverter";
@@ -9,9 +9,29 @@ import { registerFrontmatterBatch } from "./features/frontmatterBatch";
 import { registerCarryForward } from "./features/carryForward";
 import { ProjectDashboardView, DASHBOARD_VIEW_TYPE, registerProjectDashboard } from "./features/projectDashboard";
 import { registerGitHubNotes } from "./features/githubNotes";
+import { registerJobAnalytics } from "./features/jobAnalytics";
+import { registerFollowUps } from "./features/followUps";
+import { registerAutoTimeline } from "./features/autoTimeline";
+import { registerDuplicates } from "./features/duplicates";
+import { registerJobPosting } from "./features/jobPosting";
+import { registerStoryMatcher } from "./features/storyMatcher";
+import { registerStoryGaps } from "./features/storyGaps";
+import { registerLectureCleanup } from "./features/lectureCleanup";
+import { registerFlashcardQuiz } from "./features/flashcards";
+import { registerExamPrep } from "./features/examPrep";
+import { registerGrades } from "./features/grades";
+import { registerSkillsMatrix } from "./features/skillsMatrix";
+import { registerBulletBank } from "./features/bulletBank";
+import { registerReadmeGenerator } from "./features/readmeGenerator";
+import { registerStaleTasks } from "./features/staleTasks";
+import { registerInboxSorter } from "./features/inboxSorter";
+import { registerPropertyChecker } from "./features/propertyChecker";
+import { registerWeeklyStats } from "./features/weeklyStats";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
+  /** Settings-tab sections added by feature modules. */
+  settingSections: SettingsSection[] = [];
   private lastFile: TFile | null = null;
 
   async onload() {
@@ -40,6 +60,24 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerCarryForward(this);
     registerProjectDashboard(this);
     registerGitHubNotes(this);
+    registerJobAnalytics(this);
+    registerFollowUps(this);
+    registerAutoTimeline(this);
+    registerDuplicates(this);
+    registerJobPosting(this);
+    registerStoryMatcher(this);
+    registerStoryGaps(this);
+    registerLectureCleanup(this);
+    registerFlashcardQuiz(this);
+    registerExamPrep(this);
+    registerGrades(this);
+    registerSkillsMatrix(this);
+    registerBulletBank(this);
+    registerReadmeGenerator(this);
+    registerStaleTasks(this);
+    registerInboxSorter(this);
+    registerPropertyChecker(this);
+    registerWeeklyStats(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */
@@ -78,6 +116,17 @@ export default class ClaudeObsidianPlugin extends Plugin {
       if (!existing) await this.app.vault.createFolder(current);
       else if (!(existing instanceof TFolder)) throw new Error(`"${current}" is a file, not a folder.`);
     }
+  }
+
+  /** Creates or overwrites the note at `path` (creating folders) and returns it. Optionally opens it in a new tab. */
+  async writeNote(path: string, content: string, open = true): Promise<TFile> {
+    path = normalizePath(path);
+    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+    if (folder) await this.ensureFolder(folder);
+    const existing = this.app.vault.getAbstractFileByPath(path);
+    const file = existing instanceof TFile ? (await this.app.vault.modify(existing, content), existing) : await this.app.vault.create(path, content);
+    if (open) await this.app.workspace.getLeaf("tab").openFile(file);
+    return file;
   }
 
   /** Returns `path`, or `path` with " 2", " 3"… added if it already exists. */

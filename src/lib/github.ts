@@ -54,3 +54,66 @@ tags: [github]
 ## Review Notes
 - 
 `;
+
+// ---------- Project note refresh (feature 2) ----------
+
+export interface RepoSnapshot {
+  fullName: string;
+  url: string;
+  pushedAt: string; // YYYY-MM-DD
+  stars: number;
+  forks: number;
+  openIssues: number;
+  archived: boolean;
+  languages: Record<string, number>; // bytes per language
+  commits: { date: string; message: string; sha: string; url: string }[];
+  pulls: { number: number; title: string; url: string }[];
+  today: string;
+}
+
+/** Language bytes → "Python 62%, TypeScript 30%" (top 4, ≥1%). */
+export function languageSummary(langs: Record<string, number>): string {
+  const total = Object.values(langs).reduce((a, b) => a + b, 0);
+  if (!total) return "";
+  return Object.entries(langs)
+    .sort((a, b) => b[1] - a[1])
+    .map(([l, n]) => [l, Math.round((n / total) * 100)] as const)
+    .filter(([, pct]) => pct >= 1)
+    .slice(0, 4)
+    .map(([l, pct]) => `${l} ${pct}%`)
+    .join(", ");
+}
+
+/** Body of the "## GitHub" section in a project note. */
+export function formatGitHubSection(r: RepoSnapshot): string {
+  const lines = [
+    `- **Repo:** [${r.fullName}](${r.url})${r.archived ? " (archived)" : ""}`,
+    `- **Last push:** ${r.pushedAt}`,
+  ];
+  const langs = languageSummary(r.languages);
+  if (langs) lines.push(`- **Languages:** ${langs}`);
+  lines.push(`- **Stars / forks / open issues:** ${r.stars} / ${r.forks} / ${r.openIssues}`);
+  if (r.pulls.length) {
+    lines.push(`- **Open PRs (${r.pulls.length}):** ` + r.pulls.slice(0, 5).map((p) => `[#${p.number} ${p.title}](${p.url})`).join(", "));
+  }
+  if (r.commits.length) {
+    lines.push("", "**Recent commits**");
+    for (const c of r.commits) {
+      const msg = c.message.split("\n")[0].replace(/\|/g, "\\|").slice(0, 100);
+      lines.push(`- ${c.date} — ${msg} ([${c.sha.slice(0, 7)}](${c.url}))`);
+    }
+  }
+  lines.push("", `*Updated ${r.today} from GitHub.*`);
+  return lines.join("\n");
+}
+
+/** Normalizes a repo reference for comparison: "https://github.com/A/B.git" → "a/b". */
+export function repoKey(v: unknown): string | null {
+  if (typeof v !== "string" || !v.trim()) return null;
+  try {
+    const t = parseGitHubUrl(v);
+    return `${t.owner}/${t.repo}`.toLowerCase();
+  } catch (_) {
+    return null;
+  }
+}

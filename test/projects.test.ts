@@ -22,3 +22,17 @@ test("groups by status order, case-insensitive, unknown to Other, hidden dropped
   assert.deepEqual(groups[0].cards.map((c) => [c.name, c.percent]), [["B", 0], ["A", 50]]);
   assert.equal(groups[1].cards.length, 2);
 });
+
+import { detectProjectSettings } from "../src/lib/projects";
+
+test("detects folder and orders statuses like the owner's vault", () => {
+  const notes = [
+    { path: "03 Projects/A.md", type: "project", status: "completed" },
+    { path: "03 Projects/B.md", type: "project", status: "active" },
+    { path: "03 Projects/C.md", type: "Project", status: "paused" },
+    { path: "Other/D.md", type: "project", status: "active" },
+    { path: "03 Projects/Index.md", type: "dashboard" },
+  ];
+  assert.deepEqual(detectProjectSettings(notes), { folder: "03 Projects", statuses: ["active", "paused", "completed"] });
+  assert.equal(detectProjectSettings([{ path: "x.md", type: "class" }]), null);
+});
