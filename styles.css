@@ -10,3 +10,16 @@
 .claude-copy { font-size: var(--font-ui-smaller); padding: 2px 6px; margin-top: 4px; }
 .claude-chat-input { display: flex; gap: 6px; align-items: flex-end; }
 .claude-chat-input textarea { flex: 1; resize: vertical; }
+
+/* Code snippet search */
+.co-snippet-pills { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px; border-bottom: 1px solid var(--background-modifier-border); }
+.co-pill { font-size: var(--font-ui-smaller); padding: 2px 8px; border-radius: 999px; height: auto; }
+.co-pill.is-active { background: var(--interactive-accent); color: var(--text-on-accent); }
+.co-snippet { display: flex; flex-direction: column; gap: 4px; }
+.co-snippet-head { display: flex; gap: 8px; align-items: center; font-size: var(--font-ui-small); }
+.co-lang { background: var(--background-modifier-hover); border-radius: 4px; padding: 0 6px; font-family: var(--font-monospace); }
+.co-src { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co-preview { margin: 0; padding: 6px 8px; font-size: var(--font-ui-smaller); background: var(--background-primary-alt); border-radius: 4px; max-height: 8em; overflow: hidden; white-space: pre; }
+
+/* Batch frontmatter */
+.co-preview-count { color: var(--text-accent); font-weight: 600; }

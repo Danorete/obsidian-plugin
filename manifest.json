@@ -1,9 +1,9 @@
 {
-  "id": "claude-assistant",
-  "name": "Claude Assistant",
-  "version": "0.1.0",
+  "id": "claude-obsidian",
+  "name": "Claude-Obsidian",
+  "version": "0.2.0",
   "minAppVersion": "1.5.0",
-  "description": "Chat with Claude about your notes, auto-summarize and tag, make flashcards, and explain data/code.",
+  "description": "AI chat, auto-summaries & tags (Claude or Ollama), flashcards, data/code explainers, CSV/JSON to tables, code snippet search, quick log, batch frontmatter edits and daily task carry-forward.",
   "author": "You",
   "isDesktopOnly": false
 }

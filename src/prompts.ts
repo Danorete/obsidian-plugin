@@ -11,7 +11,9 @@ Return ONLY a JSON object, no other text, with this shape:
   "tags": ["lowercase-hyphenated-tag", "..."],
   "related": ["Exact name of an existing note from the list provided", "..."]
 }
-Use 3-6 tags. Only put note names in "related" if they appear in the provided list of existing notes.`;
+Use at most {MAX_TAGS} tags. Strongly prefer tags from the "Existing vault tags" list so the vault keeps a
+consistent taxonomy; only invent a new tag if nothing existing fits.
+Only put note names in "related" if they appear in the provided list of existing notes.`;
 
 export const FLASHCARD_SYSTEM = `You are a study coach. Turn the user's class notes into study material.
 Output Markdown with exactly two sections:
