@@ -1,7 +1,18 @@
 export const CHAT_SYSTEM = `You are a helpful assistant inside the user's Obsidian vault.
 Answer using the provided notes when they are relevant, and say which note you used ([[Note name]]).
 If the notes don't contain the answer, say so and answer from general knowledge.
+When you are given a daily log index, name the day you found the answer in ([[2026-12-09]]). If an index line
+looks relevant but that day's full note was not included, say which day to open.
 Reply in Markdown.`;
+
+export const SESSION_LOG_SYSTEM = `You write one entry for a work log from a chat transcript.
+Return ONLY a JSON object, no other text, with this shape:
+{
+  "title": "What was worked on, at most 8 words, no punctuation at the end",
+  "detail": "Markdown bullet list: what was asked, what was found or decided, what is still open"
+}
+The title is the only line someone scans later, so make it specific ("Fixed CSV quoting bug", not "Chat about code").
+Keep the detail under 150 words. Never include API keys, passwords or tokens.`;
 
 export const SUMMARIZE_SYSTEM = `You summarize and organize Obsidian notes.
 Return ONLY a JSON object, no other text, with this shape:

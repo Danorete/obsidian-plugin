@@ -9,7 +9,8 @@ Works on desktop and mobile (Ollama is desktop only). Built with the native Obsi
 ### AI (Claude API or Ollama)
 | Command | What it does |
 |---|---|
-| **AI: Open chat panel** (💬 ribbon) | Chat in the sidebar about the *current note*, the *whole vault* (sends the most relevant notes, ranked by keyword), or *no notes*. |
+| **AI: Open chat panel** (💬 ribbon) | Chat in the sidebar. Pick the context: the *current note*; the *note + linked notes* (open a folder index note and the chat sees the whole folder, up to 12 linked notes sharing a fixed size budget); the *whole vault* (the most relevant notes, ranked by keyword); the *daily log* (see below); or *no notes*. |
+| **Log chat** (button in the chat panel) | Summarizes the chat into one entry in today's daily note: a one-line title in the index and a short detail block. |
 | **AI: Summarize, tag and link current note** | Adds an `[!summary]` callout under the frontmatter, merges tags into the frontmatter (preferring **tags you already use** in the vault, up to *Max tags*), and links related existing notes. Run it again to replace the old summary. |
 | **AI: Make flashcards and quiz** | Adds a `## Flashcards` section to the note itself, tagged `#flashcards/<class>` (from the note's `class` property), so Spaced Repetition shows one deck per class. Running it again only adds new questions. A setting switches back to a separate `Flashcards/<note> - Flashcards.md` note. |
 | **AI: Explain selected code** | Select SQL, pandas, R or Excel code and run this (or right-click → *AI: explain code*). You get a step-by-step explanation, things to watch out for, and a practice idea. |
@@ -27,6 +28,9 @@ Works on desktop and mobile (Ollama is desktop only). Built with the native Obsi
 |---|---|
 | **Quick log entry** | Opens a small popup with a category and a text box. Enter appends `- 2026-12-08 22:05 \| [Study] text` to your log file, creating the file if it's missing. Assign it a hotkey. |
 | **Batch update frontmatter in a folder** | Pick a folder, then add/set, rename or delete a property. A **live dry-run count** ("Will update 24 of 30 notes") shows before you confirm. List properties like `tags` get new items merged in and never lose existing ones. Other properties are skipped unless *Overwrite existing* is on. |
+| **Log session entry to today's daily note** | Type a title and an optional detail. The title goes in an `## Index` list at the top of today's note (`- 14:05 — [[#Title]]`) and the detail goes under `## Detail` at the end. The rest of the note is left as it is. Anything that looks like an API key or token is replaced with `[redacted]`, and so are the keys saved in this plugin's settings. |
+| **Build or update folder index note** | Pick a folder (or right-click it → *Build or update index note*). Creates or refreshes `Folder/Folder.md`: a link to every note in the folder, each with a one-line description. Only the block between the two `folder-index` markers is rewritten, so your own text in that note stays. |
+| **Vault consolidation report** | Writes `Vault Consolidation Report.md`: numbered copies (`Name 2` next to `Name`), very short notes, and notes with no links in or out. It only lists them. Nothing is merged or deleted. Running it again rewrites the same note. |
 | **Carry forward unfinished tasks** (📅 ribbon) | Finds your most recent daily note before today and copies its `- [ ]` tasks (subtasks keep their indentation; tasks inside code blocks are skipped) under `## Carry-Forward` in today's note. Today's note is created if needed, and duplicates are skipped. Optionally marks the old tasks as `- [>]`. |
 
 ### Job search
@@ -65,6 +69,28 @@ Works with application notes that have `type: application` (company, role, statu
 | **AI: Sort inbox** | Suggests a folder, type and properties for each inbox note, using your real folders and each type's usual properties. Change the folder, then Accept (moves it, updates links, never overwrites properties) or Skip. |
 | **Check note properties** | Checks required keys, allowed values (your status lists), dates and number ranges per type, with one-click fixes for the obvious ones. Rules are editable JSON in settings. |
 | **Update weekly review stats** | Adds `## 📊 Week in numbers` to the weekly note: applications sent, status changes, interviews, tasks completed, projects worked on, lecture notes per class. |
+
+### Daily log, index notes and AI agents
+
+These three features follow one rule: **a short index first, the detail only when it is needed.** That keeps a vault easy to scan for you, for the chat panel, and for an outside agent such as Claude Code that reads the vault as plain files.
+
+- **Daily log.** Each daily note starts with an `## Index` of one line per work session. The chat's *Daily log* context sends the index lines of the last 14 daily notes, then the full text of only the (at most two) days whose index matches your question. Daily notes with no index contribute their first 200 characters.
+- **Folder index notes.** The description on each line comes from the note's `description` or `summary` property, else its AI summary, else its first line of ordinary text. A subfolder that has its own index note is listed as one link to that note, so large folders stay readable.
+- **Consolidation.** Fewer, better-linked notes are easier to search than many small ones. Use the report to decide what to merge into an existing note.
+
+To point an agent at the vault, tell it to read a folder's index note first and open only the notes it needs, and to check the `## Index` of recent daily notes before reading a whole day.
+
+```markdown
+## Index
+- 09:40 — [[#Fixed CSV quoting bug]]
+- 14:05 — [[#Drafted pricing page]]
+
+## Detail
+### Fixed CSV quoting bug
+- Quoted commas were split into two columns. Fixed in the parser.
+### Drafted pricing page
+- First draft done. Still open: annual discount.
+```
 
 ## Install (no terminal needed)
 
@@ -119,7 +145,7 @@ OLLAMA_ORIGINS="app://obsidian.md*" ollama serve
 
 ## Privacy
 
-Data leaves your computer only when you run an **AI** command or send a chat message, and only to the provider you chose: Anthropic, or your own machine for Ollama. What's sent is what the command needs: the current note, the top-matching notes, your selection, a CSV sample, a class's notes (exam prep), your story list (story matcher), or inbox notes plus your folder names (inbox sorter). The GitHub features only contact api.github.com, and only when you run them. Every other feature is fully offline. Your API key and GitHub token are stored in `.obsidian/plugins/claude-obsidian/data.json`, so don't commit or publicly sync that file.
+Data leaves your computer only when you run an **AI** command or send a chat message, and only to the provider you chose: Anthropic, or your own machine for Ollama. What's sent is what the command needs: the current note (and, in *Note + linked notes*, the notes it links to), the top-matching notes, recent daily notes (*Daily log*), your selection, a CSV sample, a class's notes (exam prep), your story list (story matcher), or inbox notes plus your folder names (inbox sorter). **Log chat** sends the chat itself to get a summary. The GitHub features only contact api.github.com, and only when you run them. Every other feature is fully offline. Your API key and GitHub token are stored in `.obsidian/plugins/claude-obsidian/data.json`, so don't commit or publicly sync that file.
 
 ## Project layout
 
@@ -144,6 +170,7 @@ src/
     lectureCleanup.ts  flashcards.ts  examPrep.ts  grades.ts   study
     skillsMatrix.ts  bulletBank.ts  readmeGenerator.ts         career
     staleTasks.ts  inboxSorter.ts  propertyChecker.ts  weeklyStats.ts   upkeep
+    sessionLog.ts  folderIndex.ts  consolidation.ts            daily log and index notes
     ui.ts                 shared view helpers (tiles, bar rows)
   lib/                    pure logic with no Obsidian imports (unit-tested)
 test/                     node:test unit tests → npm test
@@ -159,6 +186,6 @@ npm test
 npm run build
 ```
 
-`npm test` runs 22 unit tests covering the CSV/JSON parser, task carry-forward, snippet extraction, frontmatter rules, project grouping and GitHub URL parsing. GitHub Actions runs the tests and build on every pull request. `npm run build` type-checks and bundles the plugin.
+`npm test` runs 115 unit tests covering the pure logic in `src/lib/`, from the CSV/JSON parser and task carry-forward to the session log, folder index notes, chat context packing and the consolidation report. GitHub Actions runs the tests and build on every pull request. `npm run build` type-checks and bundles the plugin.
 
 > Note: if you ever submit to the Obsidian community plugin directory, its guidelines ask that plugin IDs and names not contain "obsidian", so you'd need to rename the ID then.
