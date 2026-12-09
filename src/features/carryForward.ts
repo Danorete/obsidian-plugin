@@ -1,4 +1,4 @@
-import { moment, normalizePath, Notice, TFile } from "obsidian";
+import { moment, Notice } from "obsidian";
 import type ClaudeObsidianPlugin from "../main";
 import { extractOpenTasks, insertTasksUnderHeading, markForwarded } from "../lib/tasks";
 
@@ -14,22 +14,13 @@ export function registerCarryForward(plugin: ClaudeObsidianPlugin) {
 
 async function carryForward(plugin: ClaudeObsidianPlugin) {
   const { app, settings } = plugin;
-  const fmt = settings.dailyDateFormat || "YYYY-MM-DD";
-  const folder = normalizePath(settings.dailyFolder || "/");
-  const inFolder = (f: TFile) => (folder === "/" ? !f.path.includes("/") : f.parent?.path === folder);
   const today = moment().startOf("day");
 
   try {
-    // Find the most recent daily note strictly before today.
-    let previous: { file: TFile; date: moment.Moment } | null = null;
-    for (const f of app.vault.getMarkdownFiles()) {
-      if (!inFolder(f)) continue;
-      const d = moment(f.basename, fmt, true);
-      if (!d.isValid() || !d.isBefore(today)) continue;
-      if (!previous || d.isAfter(previous.date)) previous = { file: f, date: d };
-    }
+    // Most recent daily note strictly before today (dailyNotes() is newest first).
+    const previous = plugin.dailyNotes().find((n) => n.date.isBefore(today));
     if (!previous) {
-      new Notice(`No earlier daily note found in "${settings.dailyFolder || "/"}" with format ${fmt}.`);
+      new Notice(`No earlier daily note found in "${settings.dailyFolder || "/"}" with format ${settings.dailyDateFormat || "YYYY-MM-DD"}.`);
       return;
     }
 
@@ -39,14 +30,7 @@ async function carryForward(plugin: ClaudeObsidianPlugin) {
       return;
     }
 
-    // Open (or create) today's note.
-    const todayPath = normalizePath(`${folder === "/" ? "" : folder + "/"}${today.format(fmt)}.md`);
-    let todayFile = app.vault.getAbstractFileByPath(todayPath);
-    if (!(todayFile instanceof TFile)) {
-      if (folder !== "/") await plugin.ensureFolder(folder);
-      todayFile = await app.vault.create(todayPath, "");
-    }
-    const target = todayFile as TFile;
+    const target = await plugin.todayNote();
 
     let added: string[] = [];
     await app.vault.process(target, (content) => {

@@ -1,4 +1,4 @@
-import { normalizePath, Notice, Plugin, TFile, TFolder } from "obsidian";
+import { moment, normalizePath, Notice, Plugin, TFile, TFolder } from "obsidian";
 import { DEFAULT_SETTINGS, PluginSettings, PluginSettingsTab } from "./settings";
 import { ChatView, CHAT_VIEW_TYPE } from "./features/chatView";
 import { registerAiFeatures } from "./features/ai";
@@ -9,6 +9,9 @@ import { registerFrontmatterBatch } from "./features/frontmatterBatch";
 import { registerCarryForward } from "./features/carryForward";
 import { ProjectDashboardView, DASHBOARD_VIEW_TYPE, registerProjectDashboard } from "./features/projectDashboard";
 import { registerGitHubNotes } from "./features/githubNotes";
+import { registerSessionLog } from "./features/sessionLog";
+import { registerFolderIndex } from "./features/folderIndex";
+import { registerConsolidation } from "./features/consolidation";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -40,6 +43,9 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerCarryForward(this);
     registerProjectDashboard(this);
     registerGitHubNotes(this);
+    registerSessionLog(this);
+    registerFolderIndex(this);
+    registerConsolidation(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */
@@ -87,6 +93,31 @@ export default class ClaudeObsidianPlugin extends Plugin {
     let i = 2;
     while (this.app.vault.getAbstractFileByPath(`${base} ${i}.md`)) i++;
     return `${base} ${i}.md`;
+  }
+
+  /** Daily notes (folder and filename format from the Daily notes settings), newest first. */
+  dailyNotes(): { file: TFile; date: moment.Moment }[] {
+    const fmt = this.settings.dailyDateFormat || "YYYY-MM-DD";
+    const folder = normalizePath(this.settings.dailyFolder || "/");
+    const out: { file: TFile; date: moment.Moment }[] = [];
+    for (const file of this.app.vault.getMarkdownFiles()) {
+      const inFolder = folder === "/" ? !file.path.includes("/") : file.parent?.path === folder;
+      if (!inFolder) continue;
+      const date = moment(file.basename, fmt, true);
+      if (date.isValid()) out.push({ file, date });
+    }
+    return out.sort((a, b) => b.date.valueOf() - a.date.valueOf());
+  }
+
+  /** Today's daily note, created (with its folder) if it doesn't exist yet. */
+  async todayNote(): Promise<TFile> {
+    const fmt = this.settings.dailyDateFormat || "YYYY-MM-DD";
+    const folder = normalizePath(this.settings.dailyFolder || "/");
+    const path = normalizePath(`${folder === "/" ? "" : folder + "/"}${moment().format(fmt)}.md`);
+    const existing = this.app.vault.getAbstractFileByPath(path);
+    if (existing instanceof TFile) return existing;
+    if (folder !== "/") await this.ensureFolder(folder);
+    return this.app.vault.create(path, "");
   }
 
   showError(err: unknown) {

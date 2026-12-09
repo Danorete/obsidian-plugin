@@ -1,9 +1,9 @@
 {
   "id": "claude-obsidian",
   "name": "Claude-Obsidian",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "minAppVersion": "1.5.0",
-  "description": "AI chat, summaries & tags (Claude or Ollama), flashcards, data/code explainers, CSV/JSON tables, snippet search, quick log, batch frontmatter, task carry-forward, project dashboard and GitHub notes.",
+  "description": "AI chat, summaries & tags (Claude or Ollama), flashcards, data/code explainers, CSV/JSON tables, snippet search, quick log, session log, folder index notes, batch frontmatter, task carry-forward, project dashboard and GitHub notes.",
   "author": "You",
   "isDesktopOnly": false
 }

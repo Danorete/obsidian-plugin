@@ -12,7 +12,7 @@ export function registerFrontmatterBatch(plugin: ClaudeObsidianPlugin) {
   });
 }
 
-class FolderPicker extends FuzzySuggestModal<TFolder> {
+export class FolderPicker extends FuzzySuggestModal<TFolder> {
   constructor(app: App, private onPick: (f: TFolder) => void) {
     super(app);
     this.setPlaceholder("Pick a folder");

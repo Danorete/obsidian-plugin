@@ -27,6 +27,12 @@ export interface PluginSettings {
   dailyDateFormat: string;
   carryHeading: string;
   markCarried: boolean;
+  // Session log
+  sessionIndexHeading: string;
+  sessionDetailHeading: string;
+  // Consolidation report
+  consolidationExcludedFolders: string;
+  stubWords: number;
   // Project dashboard
   projectsFolder: string;
   projectStatuses: string;
@@ -56,6 +62,10 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   dailyDateFormat: "YYYY-MM-DD",
   carryHeading: "## Carry-Forward",
   markCarried: false,
+  sessionIndexHeading: "## Index",
+  sessionDetailHeading: "## Detail",
+  consolidationExcludedFolders: "Templates, Archive",
+  stubWords: 30,
   projectsFolder: "Projects",
   projectStatuses: "Active, Blocked, Shipped",
   hideShipped: false,
@@ -88,7 +98,7 @@ export class PluginSettingsTab extends PluginSettingTab {
       );
   }
 
-  private number(name: string, desc: string, key: "maxTokens" | "maxTags" | "snippetMinLines") {
+  private number(name: string, desc: string, key: "maxTokens" | "maxTags" | "snippetMinLines" | "stubWords") {
     new Setting(this.containerEl)
       .setName(name)
       .setDesc(desc)
@@ -192,6 +202,26 @@ export class PluginSettingsTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         })
       );
+
+    // ----- Session log -----
+    new Setting(containerEl).setName("Session log").setHeading();
+    this.text(
+      "Index heading",
+      "In today's daily note (folder and format above). One line per logged session goes here, at the top of the note.",
+      "sessionIndexHeading",
+      "## Index"
+    );
+    this.text("Detail heading", "The full entry goes under this heading, at the end of the note.", "sessionDetailHeading", "## Detail");
+
+    // ----- Consolidation report -----
+    new Setting(containerEl).setName("Consolidation report").setHeading();
+    this.text(
+      "Excluded folders",
+      "Comma-separated folders the report skips. The daily notes folder is always skipped.",
+      "consolidationExcludedFolders",
+      "Templates, Archive"
+    );
+    this.number("Very short note", "Notes with fewer words than this are listed as very short.", "stubWords");
 
     // ----- Project dashboard -----
     new Setting(containerEl).setName("Project dashboard").setHeading();
