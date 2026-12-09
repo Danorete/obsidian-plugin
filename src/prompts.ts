@@ -62,3 +62,8 @@ Return ONLY a JSON object, no other text:
   "missing_skills": ["important requirements the candidate's skill notes don't cover"]
 }
 Never invent facts that aren't in the posting; use null when unknown.`;
+
+export const STORY_MATCH_SYSTEM = `You are an interview coach. Pick the candidate's best STAR stories for a specific job.
+You get the job (role, description, competencies) and a numbered list of the candidate's stories.
+Return ONLY JSON: {"picks": [{"id": <story number>, "reason": "one sentence: why this story fits THIS job", "opener": "a natural first sentence to start telling it"}]}
+Pick exactly 3 (fewer if there are fewer stories). Prefer strong stories; only pick a weak one if it is clearly the most relevant.`;

@@ -14,6 +14,7 @@ import { registerFollowUps } from "./features/followUps";
 import { registerAutoTimeline } from "./features/autoTimeline";
 import { registerDuplicates } from "./features/duplicates";
 import { registerJobPosting } from "./features/jobPosting";
+import { registerStoryMatcher } from "./features/storyMatcher";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -52,6 +53,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerAutoTimeline(this);
     registerDuplicates(this);
     registerJobPosting(this);
+    registerStoryMatcher(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */
