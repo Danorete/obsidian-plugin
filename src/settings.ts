@@ -47,6 +47,7 @@ export interface PluginSettings {
   cleanupKeepRaw: boolean;
   cleanupMinRetention: number;
   flashcardMode: string;
+  gpaAPlus: number;
   // @@fields
 }
 
@@ -86,6 +87,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   cleanupKeepRaw: true,
   cleanupMinRetention: 85,
   flashcardMode: "inline",
+  gpaAPlus: 4.0,
   // @@defaults
 };
 

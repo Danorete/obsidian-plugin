@@ -113,3 +113,11 @@
 .co-quiz .co-quiz-a { padding: 10px 12px; border-left: 3px solid var(--interactive-accent); background: var(--background-secondary); border-radius: 4px; margin-bottom: 8px; }
 .co-quiz .co-quiz-src { font-size: var(--font-ui-smaller); color: var(--text-muted); cursor: pointer; }
 .co-quiz .co-quiz-buttons { display: flex; gap: 8px; margin-top: 12px; }
+
+/* Grades & GPA */
+.co-callout { padding: 8px 12px; margin: 8px 0; border-left: 3px solid var(--interactive-accent); background: var(--background-secondary); border-radius: 4px; }
+.co-grade-input { width: auto; padding: 2px 6px; font-size: var(--font-ui-small); }
+.co-calc { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 8px; }
+.co-calc-field { display: flex; flex-direction: column; gap: 2px; font-size: var(--font-ui-small); color: var(--text-muted); }
+.co-calc-field input { width: 9em; }
+.co-calc-out { flex-basis: 100%; font-weight: 600; }

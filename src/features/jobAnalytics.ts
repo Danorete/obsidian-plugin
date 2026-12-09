@@ -1,5 +1,6 @@
 import { debounce, ItemView, moment, Notice, WorkspaceLeaf } from "obsidian";
 import type ClaudeObsidianPlugin from "../main";
+import { bars, openView, pct, section, tile } from "./ui";
 import { ApplicationRecord, computeJobStats, filterByDays, GroupStat, JobStats, toApplication } from "../lib/jobs";
 import { sectionText } from "../lib/sections";
 import { todayIso } from "../lib/dates";
@@ -7,7 +8,6 @@ import { notesOfType } from "../vaultData";
 
 export const JOB_ANALYTICS_VIEW = "job-analytics-view";
 const SMALL_SAMPLE = 5;
-const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /** #3 — Funnel, response rates by source/role/location, monthly volume and time to response. */
 export function registerJobAnalytics(plugin: ClaudeObsidianPlugin) {
@@ -21,13 +21,8 @@ export function registerJobAnalytics(plugin: ClaudeObsidianPlugin) {
   });
 }
 
-async function openAnalytics(plugin: ClaudeObsidianPlugin) {
-  const { workspace } = plugin.app;
-  const existing = workspace.getLeavesOfType(JOB_ANALYTICS_VIEW)[0];
-  if (existing) return workspace.revealLeaf(existing);
-  const leaf = workspace.getLeaf("tab");
-  await leaf.setViewState({ type: JOB_ANALYTICS_VIEW, active: true });
-  workspace.revealLeaf(leaf);
+function openAnalytics(plugin: ClaudeObsidianPlugin) {
+  return openView(plugin, JOB_ANALYTICS_VIEW);
 }
 
 /** Reads every `type: application` note (frontmatter + its ## Timeline section). */
@@ -134,32 +129,6 @@ export class JobAnalyticsView extends ItemView {
     dq.createEl("h4", { text: "About this data" });
     const ul = dq.createEl("ul");
     notes.forEach((n) => ul.createEl("li", { text: n }));
-  }
-}
-
-function tile(parent: HTMLElement, value: string, label: string) {
-  const t = parent.createDiv("co-an-tile");
-  t.createDiv({ text: value, cls: "co-an-tile-value" });
-  t.createDiv({ text: label, cls: "co-an-tile-label" });
-}
-
-function section(parent: HTMLElement, title: string, desc?: string) {
-  parent.createEl("h4", { text: title, cls: "co-an-h" });
-  if (desc) parent.createDiv({ text: desc, cls: "co-muted co-an-desc" });
-}
-
-/** Horizontal bar rows: label | bar | value. The rows double as the table view. */
-function bars(parent: HTMLElement, rows: [string, number][], max: number, title?: string, showPct = true) {
-  if (title) section(parent, title);
-  const table = parent.createDiv({ cls: "co-an-bars", attr: { role: "table" } });
-  for (const [label, n] of rows) {
-    const row = table.createDiv({ cls: "co-an-row", attr: { role: "row" } });
-    row.createDiv({ text: label, cls: "co-an-label", attr: { role: "cell" } });
-    const track = row.createDiv({ cls: "co-an-track", attr: { role: "cell" } });
-    const share = max ? n / max : 0;
-    const fill = track.createDiv({ cls: "co-an-fill", attr: { "aria-label": `${label}: ${n}${showPct ? ` (${pct(share)})` : ""}` } });
-    fill.style.width = `${Math.max(share * 100, n ? 0.5 : 0)}%`;
-    row.createDiv({ text: showPct ? `${n} · ${pct(share)}` : String(n), cls: "co-an-value", attr: { role: "cell" } });
   }
 }
 
