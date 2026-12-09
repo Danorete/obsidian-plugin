@@ -1,9 +1,9 @@
 {
   "id": "claude-obsidian",
   "name": "Claude-Obsidian",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "minAppVersion": "1.5.0",
-  "description": "AI chat, summaries & tags (Claude or Ollama), flashcards, data/code explainers, CSV/JSON tables, snippet search, quick log, batch frontmatter, task carry-forward, project dashboard and GitHub notes.",
+  "description": "Claude or Ollama AI for studying, job search and data analytics: chat, summaries, flashcards and quizzes, exam prep, job posting import and analytics, STAR story matching, resume bullets, GPA, skills evidence, inbox sorting, property checks, weekly stats and more.",
   "author": "You",
   "isDesktopOnly": false
 }
