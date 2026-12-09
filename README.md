@@ -60,6 +60,7 @@ Works with application notes that have `type: application` (company, role, statu
 | **Open skills evidence matrix** | For each `type: skill` note: projects, stories and classes that link to it (proof) vs. how many applications ask for it. Proven / thin / no proof, with next moves. |
 | **AI: Resume bullets from this project** | 3 resume bullets (action verb, tools, impact; placeholders like `[X%]` instead of invented numbers) added to `Resume Bullet Bank.md`. **Insert resume bullet from bank** searches and inserts one at the cursor. |
 | **AI: Portfolio README from this project** | A recruiter-friendly README drafted only from the project note, saved next to it and copied to the clipboard. |
+| **AI: Draft LinkedIn post from this note** | Pick a style (project showcase, lesson learned, milestone, tips, or let the AI choose) and get a post drafted only from the note, or only from the selected text. Emails, phone numbers and private properties like `salary` and `contact` are never sent. Saved to `LinkedIn Drafts/` with 3 alternative opening lines, hashtags, warnings for length and placeholders, and a pre-posting checklist. The post is copied to your clipboard. Set *About you* in settings for better voice. |
 | **Refresh current / all projects from GitHub** | Updates a project note's `## GitHub` section (description, languages, last push, open issues/PRs, recent commits) from its `repo` property. |
 
 ### Vault upkeep

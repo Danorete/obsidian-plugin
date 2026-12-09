@@ -23,6 +23,7 @@ import { registerGrades } from "./features/grades";
 import { registerSkillsMatrix } from "./features/skillsMatrix";
 import { registerBulletBank } from "./features/bulletBank";
 import { registerReadmeGenerator } from "./features/readmeGenerator";
+import { registerLinkedInPost } from "./features/linkedinPost";
 import { registerStaleTasks } from "./features/staleTasks";
 import { registerInboxSorter } from "./features/inboxSorter";
 import { registerPropertyChecker } from "./features/propertyChecker";
@@ -77,6 +78,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerSkillsMatrix(this);
     registerBulletBank(this);
     registerReadmeGenerator(this);
+    registerLinkedInPost(this);
     registerStaleTasks(this);
     registerInboxSorter(this);
     registerPropertyChecker(this);
