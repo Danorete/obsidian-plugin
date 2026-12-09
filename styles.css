@@ -83,3 +83,6 @@
 .co-fu-reason { font-size: var(--font-ui-smaller); }
 .co-fu-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .co-fu-actions button { font-size: var(--font-ui-smaller); padding: 2px 8px; }
+.co-dup-group { padding: 6px 8px; border-radius: 6px; background: var(--background-secondary); display: flex; flex-direction: column; gap: 4px; }
+.co-dup-row { display: flex; align-items: center; gap: 8px; font-size: var(--font-ui-small); }
+.co-dup-path { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

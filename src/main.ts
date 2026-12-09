@@ -12,6 +12,7 @@ import { registerGitHubNotes } from "./features/githubNotes";
 import { registerJobAnalytics } from "./features/jobAnalytics";
 import { registerFollowUps } from "./features/followUps";
 import { registerAutoTimeline } from "./features/autoTimeline";
+import { registerDuplicates } from "./features/duplicates";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -48,6 +49,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerJobAnalytics(this);
     registerFollowUps(this);
     registerAutoTimeline(this);
+    registerDuplicates(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */

@@ -41,6 +41,7 @@ export interface PluginSettings {
   followUpStatusBar: boolean;
   followUpUnanswered: boolean;
   autoTimeline: boolean;
+  duplicateIgnoreFolders: string;
   // @@fields
 }
 
@@ -74,6 +75,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   followUpStatusBar: true,
   followUpUnanswered: true,
   autoTimeline: true,
+  duplicateIgnoreFolders: "06 Archive",
   // @@defaults
 };
 
