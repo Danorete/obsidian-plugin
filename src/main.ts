@@ -15,6 +15,7 @@ import { registerAutoTimeline } from "./features/autoTimeline";
 import { registerDuplicates } from "./features/duplicates";
 import { registerJobPosting } from "./features/jobPosting";
 import { registerStoryMatcher } from "./features/storyMatcher";
+import { registerStoryGaps } from "./features/storyGaps";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -54,6 +55,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerDuplicates(this);
     registerJobPosting(this);
     registerStoryMatcher(this);
+    registerStoryGaps(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */
@@ -92,6 +94,17 @@ export default class ClaudeObsidianPlugin extends Plugin {
       if (!existing) await this.app.vault.createFolder(current);
       else if (!(existing instanceof TFolder)) throw new Error(`"${current}" is a file, not a folder.`);
     }
+  }
+
+  /** Creates or overwrites the note at `path` (creating folders) and returns it. Optionally opens it in a new tab. */
+  async writeNote(path: string, content: string, open = true): Promise<TFile> {
+    path = normalizePath(path);
+    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
+    if (folder) await this.ensureFolder(folder);
+    const existing = this.app.vault.getAbstractFileByPath(path);
+    const file = existing instanceof TFile ? (await this.app.vault.modify(existing, content), existing) : await this.app.vault.create(path, content);
+    if (open) await this.app.workspace.getLeaf("tab").openFile(file);
+    return file;
   }
 
   /** Returns `path`, or `path` with " 2", " 3"… added if it already exists. */

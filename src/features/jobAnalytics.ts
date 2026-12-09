@@ -1,4 +1,4 @@
-import { debounce, ItemView, moment, normalizePath, Notice, TFile, WorkspaceLeaf } from "obsidian";
+import { debounce, ItemView, moment, Notice, WorkspaceLeaf } from "obsidian";
 import type ClaudeObsidianPlugin from "../main";
 import { ApplicationRecord, computeJobStats, filterByDays, GroupStat, JobStats, toApplication } from "../lib/jobs";
 import { sectionText } from "../lib/sections";
@@ -228,12 +228,7 @@ async function saveSnapshot(plugin: ClaudeObsidianPlugin) {
   try {
     const { apps, timelines } = await loadData(plugin);
     const md = statsMarkdown(computeJobStats(apps, timelines), todayIso());
-    const path = normalizePath(plugin.settings.jobStatsPath || "Dashboards/Job Search Analytics.md");
-    const folder = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
-    if (folder) await plugin.ensureFolder(folder);
-    const existing = plugin.app.vault.getAbstractFileByPath(path);
-    const file = existing instanceof TFile ? (await plugin.app.vault.modify(existing, md), existing) : await plugin.app.vault.create(path, md);
-    await plugin.app.workspace.getLeaf("tab").openFile(file);
+    await plugin.writeNote(plugin.settings.jobStatsPath || "Dashboards/Job Search Analytics.md", md);
     new Notice("Saved job search analytics.");
   } catch (e) {
     plugin.showError(e);

@@ -43,6 +43,7 @@ export interface PluginSettings {
   autoTimeline: boolean;
   duplicateIgnoreFolders: string;
   applicationsFolder: string;
+  storyGapsPath: string;
   // @@fields
 }
 
@@ -78,6 +79,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   autoTimeline: true,
   duplicateIgnoreFolders: "06 Archive",
   applicationsFolder: "04 Job Search/Applications",
+  storyGapsPath: "Dashboards/Story Gaps.md",
   // @@defaults
 };
 
