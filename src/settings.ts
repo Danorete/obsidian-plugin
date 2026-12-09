@@ -46,6 +46,7 @@ export interface PluginSettings {
   storyGapsPath: string;
   cleanupKeepRaw: boolean;
   cleanupMinRetention: number;
+  flashcardMode: string;
   // @@fields
 }
 
@@ -84,6 +85,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   storyGapsPath: "Dashboards/Story Gaps.md",
   cleanupKeepRaw: true,
   cleanupMinRetention: 85,
+  flashcardMode: "inline",
   // @@defaults
 };
 
@@ -223,7 +225,8 @@ export class PluginSettingsTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         })
       );
-    this.text("Flashcard folder", "Where generated flashcard / quiz notes are saved.", "flashcardFolder", "Flashcards");
+    this.dropdown("Flashcards go…", "Inline adds a '## Flashcards' section (tagged #flashcards/<class>) to the note itself, so Spaced Repetition picks it up as a per-class deck.", "flashcardMode", { inline: "Inline, in the note", separate: "In a separate note" });
+    this.text("Flashcard folder", "Where separate flashcard / quiz notes are saved.", "flashcardFolder", "Flashcards");
 
     // ----- Quick log -----
     new Setting(containerEl).setName("Quick log").setHeading();

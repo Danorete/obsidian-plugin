@@ -106,3 +106,10 @@
 .co-compare-pane { height: 55vh; overflow: auto; margin: 0; padding: 8px; border: 1px solid var(--background-modifier-border); border-radius: 4px; font-size: var(--font-ui-small); white-space: pre-wrap; }
 .co-compare-pane.markdown-rendered { white-space: normal; }
 @media (max-width: 700px) { .co-compare { grid-template-columns: 1fr; } .co-compare-pane { height: 35vh; } }
+
+/* Flashcard quiz */
+.co-quiz .co-quiz-progress { color: var(--text-muted); font-size: var(--font-ui-small); margin-bottom: 8px; }
+.co-quiz .co-quiz-q { font-size: 1.2em; font-weight: 600; margin: 8px 0 16px; }
+.co-quiz .co-quiz-a { padding: 10px 12px; border-left: 3px solid var(--interactive-accent); background: var(--background-secondary); border-radius: 4px; margin-bottom: 8px; }
+.co-quiz .co-quiz-src { font-size: var(--font-ui-smaller); color: var(--text-muted); cursor: pointer; }
+.co-quiz .co-quiz-buttons { display: flex; gap: 8px; margin-top: 12px; }
