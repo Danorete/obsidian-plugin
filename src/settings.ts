@@ -48,6 +48,7 @@ export interface PluginSettings {
   cleanupMinRetention: number;
   flashcardMode: string;
   gpaAPlus: number;
+  bulletBankPath: string;
   // @@fields
 }
 
@@ -88,6 +89,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   cleanupMinRetention: 85,
   flashcardMode: "inline",
   gpaAPlus: 4.0,
+  bulletBankPath: "04 Job Search/Resume Bullet Bank.md",
   // @@defaults
 };
 

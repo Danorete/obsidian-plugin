@@ -95,3 +95,11 @@ Topics that look thin, unclear or missing — what to review or ask about.
 ## Flashcards
 10-20 cards, one per line as Question::Answer.
 No preamble, no frontmatter, no top-level "#" title.`;
+
+export const RESUME_BULLETS_SYSTEM = `You write resume bullets for a college student targeting data analytics and business analyst roles.
+From the project note, write 3 bullets. Each bullet:
+- Starts with a strong past-tense action verb (Built, Automated, Analyzed, Designed…). No "I", no "Responsible for".
+- Follows "did X, using Y, resulting in Z": what was built or found, the tools (SQL, Python, Power BI…), and the impact.
+- Uses ONLY facts and numbers that are in the note. If a number would help but isn't there, use a placeholder like [X%] or [N users].
+- At most 28 words.
+Return ONLY JSON: {"bullets": ["...", "...", "..."]}`;
