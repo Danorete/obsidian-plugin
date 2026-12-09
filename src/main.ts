@@ -1,5 +1,5 @@
 import { normalizePath, Notice, Plugin, TFile, TFolder } from "obsidian";
-import { DEFAULT_SETTINGS, PluginSettings, PluginSettingsTab } from "./settings";
+import { DEFAULT_SETTINGS, PluginSettings, PluginSettingsTab, SettingsSection } from "./settings";
 import { ChatView, CHAT_VIEW_TYPE } from "./features/chatView";
 import { registerAiFeatures } from "./features/ai";
 import { registerTableConverter } from "./features/tableConverter";
@@ -12,6 +12,8 @@ import { registerGitHubNotes } from "./features/githubNotes";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
+  /** Settings-tab sections added by feature modules. */
+  settingSections: SettingsSection[] = [];
   private lastFile: TFile | null = null;
 
   async onload() {

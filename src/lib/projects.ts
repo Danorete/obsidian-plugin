@@ -90,3 +90,48 @@ export function groupProjects(inputs: ProjectInput[], statusOrder: string[], hid
     ),
   }));
 }
+
+// ---------- Auto-detection (feature: make the dashboard match the vault) ----------
+
+const STATUS_RANK: [RegExp, number][] = [
+  [/^(active|in[- ]?progress|doing|ongoing|current)$/, 0],
+  [/^(planned|planning|idea|ideas|backlog|todo|to-do|next)$/, 1],
+  [/^(paused|blocked|on[- ]?hold|waiting|stalled)$/, 2],
+  [/^(completed|complete|done|shipped|finished|archived|cancelled|canceled|dropped)$/, 4],
+];
+
+function statusRank(s: string): number {
+  for (const [re, rank] of STATUS_RANK) if (re.test(s)) return rank;
+  return 3; // unknown statuses sit before the "done" ones
+}
+
+export interface DetectInput {
+  path: string;
+  type?: unknown;
+  status?: unknown;
+}
+
+/**
+ * Looks at notes with `type: project` and returns the folder most of them live in
+ * plus their status values in a sensible order (active → paused → done).
+ * Returns null when the vault has no project notes.
+ */
+export function detectProjectSettings(notes: DetectInput[]): { folder: string; statuses: string[] } | null {
+  const projects = notes.filter((n) => String(n.type ?? "").toLowerCase() === "project");
+  if (!projects.length) return null;
+
+  const folderCounts = new Map<string, number>();
+  for (const p of projects) {
+    const folder = p.path.includes("/") ? p.path.slice(0, p.path.indexOf("/")) : "";
+    folderCounts.set(folder, (folderCounts.get(folder) ?? 0) + 1);
+  }
+  const folder = [...folderCounts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+
+  const seen = new Map<string, number>();
+  for (const p of projects) {
+    const s = String(p.status ?? "").trim().toLowerCase();
+    if (s) seen.set(s, (seen.get(s) ?? 0) + 1);
+  }
+  const statuses = [...seen.keys()].sort((a, b) => statusRank(a) - statusRank(b) || (seen.get(b) ?? 0) - (seen.get(a) ?? 0));
+  return { folder, statuses: statuses.length ? statuses : ["active", "paused", "completed"] };
+}

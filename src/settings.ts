@@ -35,6 +35,7 @@ export interface PluginSettings {
   githubFolder: string;
   githubToken: string;
   githubTemplate: string;
+  // @@fields
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -62,6 +63,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   githubFolder: "GitHub",
   githubToken: "",
   githubTemplate: DEFAULT_GITHUB_TEMPLATE,
+  // @@defaults
 };
 
 /** Splits "a, b ,c" into ["a","b","c"]. */
@@ -69,14 +71,24 @@ export function splitList(s: string): string[] {
   return s.split(",").map((x) => x.trim()).filter(Boolean);
 }
 
-type StringKey = { [K in keyof PluginSettings]: PluginSettings[K] extends string ? K : never }[keyof PluginSettings];
+type KeysOfType<T> = { [K in keyof PluginSettings]: PluginSettings[K] extends T ? K : never }[keyof PluginSettings];
+type StringKey = KeysOfType<string>;
+type NumberKey = KeysOfType<number>;
+type BoolKey = KeysOfType<boolean>;
+
+/** A function that adds one feature's section to the settings tab. */
+export type SettingsSection = (tab: PluginSettingsTab) => void;
 
 export class PluginSettingsTab extends PluginSettingTab {
   constructor(app: App, private plugin: ClaudeObsidianPlugin) {
     super(app, plugin);
   }
 
-  private text(name: string, desc: string, key: StringKey, placeholder = "") {
+  heading(name: string) {
+    new Setting(this.containerEl).setName(name).setHeading();
+  }
+
+  text(name: string, desc: string, key: StringKey, placeholder = "") {
     new Setting(this.containerEl)
       .setName(name)
       .setDesc(desc)
@@ -88,7 +100,7 @@ export class PluginSettingsTab extends PluginSettingTab {
       );
   }
 
-  private number(name: string, desc: string, key: "maxTokens" | "maxTags" | "snippetMinLines") {
+  number(name: string, desc: string, key: NumberKey) {
     new Setting(this.containerEl)
       .setName(name)
       .setDesc(desc)
@@ -99,6 +111,31 @@ export class PluginSettingsTab extends PluginSettingTab {
             this.plugin.settings[key] = n;
             await this.plugin.saveSettings();
           }
+        })
+      );
+  }
+
+  toggle(name: string, desc: string, key: BoolKey, onChange?: () => void) {
+    new Setting(this.containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .addToggle((t) =>
+        t.setValue(this.plugin.settings[key]).onChange(async (v) => {
+          this.plugin.settings[key] = v;
+          await this.plugin.saveSettings();
+          onChange?.();
+        })
+      );
+  }
+
+  dropdown(name: string, desc: string, key: StringKey, options: Record<string, string>) {
+    new Setting(this.containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .addDropdown((d) =>
+        d.addOptions(options).setValue(this.plugin.settings[key]).onChange(async (v) => {
+          this.plugin.settings[key] = v as never;
+          await this.plugin.saveSettings();
         })
       );
   }
@@ -246,5 +283,8 @@ export class PluginSettingsTab extends PluginSettingTab {
           this.display();
         })
       );
+
+    // Feature sections registered by modules.
+    for (const section of this.plugin.settingSections) section(this);
   }
 }
