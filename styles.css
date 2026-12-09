@@ -95,3 +95,14 @@
 .co-fit-4, .co-fit-5 { background: rgba(var(--color-green-rgb), 0.2); color: var(--color-green); }
 .co-fit-1, .co-fit-2 { background: rgba(var(--color-red-rgb), 0.15); color: var(--color-red); }
 .co-warning { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(var(--color-orange-rgb), 0.15); }
+
+/* Lecture cleanup preview */
+.co-wide-modal { width: min(1100px, 95vw); }
+.co-cleanup-stat { margin-bottom: 8px; }
+.co-cleanup-stat .co-ok { color: var(--text-success); font-weight: 600; }
+.co-cleanup-stat .co-warn { color: var(--text-error); font-weight: 600; }
+.co-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.co-compare h4 { margin: 0 0 4px; }
+.co-compare-pane { height: 55vh; overflow: auto; margin: 0; padding: 8px; border: 1px solid var(--background-modifier-border); border-radius: 4px; font-size: var(--font-ui-small); white-space: pre-wrap; }
+.co-compare-pane.markdown-rendered { white-space: normal; }
+@media (max-width: 700px) { .co-compare { grid-template-columns: 1fr; } .co-compare-pane { height: 35vh; } }

@@ -67,3 +67,14 @@ export const STORY_MATCH_SYSTEM = `You are an interview coach. Pick the candidat
 You get the job (role, description, competencies) and a numbered list of the candidate's stories.
 Return ONLY JSON: {"picks": [{"id": <story number>, "reason": "one sentence: why this story fits THIS job", "opener": "a natural first sentence to start telling it"}]}
 Pick exactly 3 (fewer if there are fewer stories). Prefer strong stories; only pick a weak one if it is clearly the most relevant.`;
+
+export const LECTURE_CLEANUP_SYSTEM = `You turn raw lecture notes or a transcript into clean, well-organized Markdown study notes.
+Rules:
+- KEEP EVERY FACT, definition, formula, number, date, example and assignment. Restructure; do not summarize away content.
+- Use "##" and "###" headings by topic, bullet lists, **bold** for key terms, and tables where data is tabular.
+- Formulas in LaTeX ($...$ or $$...$$). Code in fenced blocks.
+- Fix obvious transcription errors and filler ("um", "so yeah"), but keep the speaker's meaning.
+- Put deadlines/announcements in a "> [!important]" callout near the top.
+- Do NOT add facts that aren't in the notes. Do NOT output frontmatter or a top-level "#" title.
+- Output ONLY the Markdown, no preamble.
+If you receive part N of several, clean just that part; headings should continue naturally.`;

@@ -16,6 +16,7 @@ import { registerDuplicates } from "./features/duplicates";
 import { registerJobPosting } from "./features/jobPosting";
 import { registerStoryMatcher } from "./features/storyMatcher";
 import { registerStoryGaps } from "./features/storyGaps";
+import { registerLectureCleanup } from "./features/lectureCleanup";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -56,6 +57,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerJobPosting(this);
     registerStoryMatcher(this);
     registerStoryGaps(this);
+    registerLectureCleanup(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */

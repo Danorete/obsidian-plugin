@@ -44,6 +44,8 @@ export interface PluginSettings {
   duplicateIgnoreFolders: string;
   applicationsFolder: string;
   storyGapsPath: string;
+  cleanupKeepRaw: boolean;
+  cleanupMinRetention: number;
   // @@fields
 }
 
@@ -80,6 +82,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   duplicateIgnoreFolders: "06 Archive",
   applicationsFolder: "04 Job Search/Applications",
   storyGapsPath: "Dashboards/Story Gaps.md",
+  cleanupKeepRaw: true,
+  cleanupMinRetention: 85,
   // @@defaults
 };
 
