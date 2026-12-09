@@ -1,7 +1,7 @@
 import { ItemView, MarkdownRenderer, Notice, TFile, WorkspaceLeaf } from "obsidian";
-import type ClaudeAssistantPlugin from "./main";
-import { askClaude, ChatMessage } from "./claude";
-import { CHAT_SYSTEM } from "./prompts";
+import type ClaudeObsidianPlugin from "../main";
+import { askLLM, ChatMessage } from "../llm";
+import { CHAT_SYSTEM } from "../prompts";
 
 export const CHAT_VIEW_TYPE = "claude-assistant-chat";
 
@@ -16,12 +16,12 @@ export class ChatView extends ItemView {
   private sendBtn!: HTMLButtonElement;
   private mode: ContextMode = "note";
 
-  constructor(leaf: WorkspaceLeaf, private plugin: ClaudeAssistantPlugin) {
+  constructor(leaf: WorkspaceLeaf, private plugin: ClaudeObsidianPlugin) {
     super(leaf);
   }
 
   getViewType() { return CHAT_VIEW_TYPE; }
-  getDisplayText() { return "Claude chat"; }
+  getDisplayText() { return "AI chat"; }
   getIcon() { return "message-square"; }
 
   async onOpen() {
@@ -73,7 +73,7 @@ export class ChatView extends ItemView {
       const context = await this.buildContext(question);
       // Notes are attached to the latest question only, so long chats stay small.
       const userTurn = context ? `${context}\n\n---\nQuestion: ${question}` : question;
-      const reply = await askClaude(this.plugin.settings, CHAT_SYSTEM, [
+      const reply = await askLLM(this.plugin.settings, CHAT_SYSTEM, [
         ...this.history,
         { role: "user", content: userTurn },
       ]);

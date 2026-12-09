@@ -1,13 +1,18 @@
 {
-  "name": "obsidian-claude-assistant",
-  "version": "0.1.0",
-  "description": "Chat with Claude about your notes, auto-summarize and tag, make flashcards, and explain data/code.",
+  "name": "claude-obsidian",
+  "version": "0.2.0",
+  "description": "AI chat, auto-summaries & tags (Claude or Ollama), flashcards, data/code explainers, CSV/JSON to tables, code snippet search, quick log, batch frontmatter edits and daily task carry-forward.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
-    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "test": "esbuild test/*.test.ts --bundle --platform=node --outdir=.test-build --log-level=warning && node --test .test-build/*.js"
   },
-  "keywords": ["obsidian", "claude", "ai"],
+  "keywords": [
+    "obsidian",
+    "claude",
+    "ai"
+  ],
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.0.0",
