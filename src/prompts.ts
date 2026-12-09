@@ -44,3 +44,21 @@ Respond in Markdown with:
 3. **Quick stats** — counts, and min/max/mean for numeric columns (compute carefully; say if approximate).
 4. **Insights** — 3-5 observations a stakeholder would care about.
 5. **Next steps** — suggested questions, charts, or a SQL/pandas query to dig deeper.`;
+
+export const JOB_POSTING_SYSTEM = `You extract structured data from a job posting and judge the candidate's fit.
+Return ONLY a JSON object, no other text:
+{
+  "company": "string",
+  "role": "exact job title",
+  "location": "e.g. 'Remote', 'Hybrid, Atlanta, GA', 'Onsite, Atlanta (Buckhead)'",
+  "salary": "as written, e.g. '$55K/yr' or '$22/hr', or null",
+  "deadline": "YYYY-MM-DD or null",
+  "summary": ["3 short bullets: what the job is, team/company, what they want"],
+  "required_skills": ["skills the posting asks for; use the exact names from SKILL NOTES when one fits"],
+  "competencies": ["behavioral competencies the posting stresses; use ONLY slugs from COMPETENCIES"],
+  "fit": 1-5 integer (5 = excellent match for the candidate's skills below),
+  "fit_reasons": ["up to 4 short, specific reasons, both strengths and gaps"],
+  "matched_skills": ["SKILL NOTES the candidate has that this job needs"],
+  "missing_skills": ["important requirements the candidate's skill notes don't cover"]
+}
+Never invent facts that aren't in the posting; use null when unknown.`;

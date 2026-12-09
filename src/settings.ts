@@ -42,6 +42,7 @@ export interface PluginSettings {
   followUpUnanswered: boolean;
   autoTimeline: boolean;
   duplicateIgnoreFolders: string;
+  applicationsFolder: string;
   // @@fields
 }
 
@@ -76,6 +77,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   followUpUnanswered: true,
   autoTimeline: true,
   duplicateIgnoreFolders: "06 Archive",
+  applicationsFolder: "04 Job Search/Applications",
   // @@defaults
 };
 
