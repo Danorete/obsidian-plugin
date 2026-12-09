@@ -55,6 +55,8 @@ export interface PluginSettings {
   inboxFolder: string;
   inboxIgnore: string;
   propertySchema: string;
+  weeklyFolder: string;
+  weeklyFormat: string;
   // @@fields
 }
 
@@ -102,6 +104,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   inboxFolder: "00 Inbox",
   inboxIgnore: "Refresh log",
   propertySchema: "",
+  weeklyFolder: "01 Daily/Weekly",
+  weeklyFormat: "gggg-[W]ww",
   // @@defaults
 };
 
