@@ -18,6 +18,7 @@ import { registerStoryMatcher } from "./features/storyMatcher";
 import { registerStoryGaps } from "./features/storyGaps";
 import { registerLectureCleanup } from "./features/lectureCleanup";
 import { registerFlashcardQuiz } from "./features/flashcards";
+import { registerExamPrep } from "./features/examPrep";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -60,6 +61,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerStoryGaps(this);
     registerLectureCleanup(this);
     registerFlashcardQuiz(this);
+    registerExamPrep(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */
