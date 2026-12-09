@@ -22,6 +22,7 @@ import { registerExamPrep } from "./features/examPrep";
 import { registerGrades } from "./features/grades";
 import { registerSkillsMatrix } from "./features/skillsMatrix";
 import { registerBulletBank } from "./features/bulletBank";
+import { registerReadmeGenerator } from "./features/readmeGenerator";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -68,6 +69,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerGrades(this);
     registerSkillsMatrix(this);
     registerBulletBank(this);
+    registerReadmeGenerator(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */

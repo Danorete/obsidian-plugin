@@ -49,6 +49,7 @@ export interface PluginSettings {
   flashcardMode: string;
   gpaAPlus: number;
   bulletBankPath: string;
+  readmeFolder: string;
   // @@fields
 }
 
@@ -90,6 +91,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   flashcardMode: "inline",
   gpaAPlus: 4.0,
   bulletBankPath: "04 Job Search/Resume Bullet Bank.md",
+  readmeFolder: "",
   // @@defaults
 };
 

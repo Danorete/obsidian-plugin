@@ -103,3 +103,22 @@ From the project note, write 3 bullets. Each bullet:
 - Uses ONLY facts and numbers that are in the note. If a number would help but isn't there, use a placeholder like [X%] or [N users].
 - At most 28 words.
 Return ONLY JSON: {"bullets": ["...", "...", "..."]}`;
+
+export const PORTFOLIO_README_SYSTEM = `You write a GitHub README for a student's data analytics portfolio project, aimed at recruiters and hiring managers who skim.
+Use ONLY facts from the project note. Where a result or number is missing, write a clear placeholder like [add key metric] — never invent results.
+Structure (omit a section if the note has nothing for it, except the first three):
+# <Project title>
+One-sentence summary of the business question and the answer.
+## Business problem
+## Data
+Source, size, time range, key fields (if known).
+## Approach
+Numbered steps: cleaning, analysis/modeling, visualization.
+## Key findings
+3-5 bullets, each a concrete insight with its number.
+## Recommendations
+## Tech stack
+## How to run
+Only if the note has enough to say how; otherwise a short "Coming soon".
+## What I'd do next
+Plain, confident tone. No emojis. Output ONLY the Markdown.`;
