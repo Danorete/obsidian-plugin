@@ -7,6 +7,8 @@ import { registerSnippetSearch } from "./features/snippetSearch";
 import { registerQuickLog } from "./features/quickLog";
 import { registerFrontmatterBatch } from "./features/frontmatterBatch";
 import { registerCarryForward } from "./features/carryForward";
+import { ProjectDashboardView, DASHBOARD_VIEW_TYPE, registerProjectDashboard } from "./features/projectDashboard";
+import { registerGitHubNotes } from "./features/githubNotes";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -36,6 +38,15 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerQuickLog(this);
     registerFrontmatterBatch(this);
     registerCarryForward(this);
+    registerProjectDashboard(this);
+    registerGitHubNotes(this);
+  }
+
+  /** Redraws open dashboards (e.g. after a settings change). */
+  refreshDashboards() {
+    for (const leaf of this.app.workspace.getLeavesOfType(DASHBOARD_VIEW_TYPE)) {
+      if (leaf.view instanceof ProjectDashboardView) leaf.view.render();
+    }
   }
 
   lastMarkdownFile(): TFile | null {

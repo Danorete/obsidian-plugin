@@ -29,19 +29,46 @@ Works on desktop and mobile (Ollama is desktop only). Built with the native Obsi
 | **Batch update frontmatter in a folder** | Pick a folder, then add/set, rename or delete a property. A **live dry-run count** ("Will update 24 of 30 notes") shows before you confirm. List properties like `tags` get new items merged in and never lose existing ones. Other properties are skipped unless *Overwrite existing* is on. |
 | **Carry forward unfinished tasks** (📅 ribbon) | Finds your most recent daily note before today and copies its `- [ ]` tasks (subtasks keep their indentation; tasks inside code blocks are skipped) under `## Carry-Forward` in today's note. Today's note is created if needed, and duplicates are skipped. Optionally marks the old tasks as `- [>]`. |
 
-## Install
+## Install (no terminal needed)
 
+**Option A — BRAT (easiest, auto-updates):**
+1. In Obsidian: *Settings → Community plugins → Browse*, install and enable **BRAT**.
+2. Run the command *BRAT: Add a beta plugin for testing* and paste `Danorete/obsidian-plugin`.
+3. Enable **Claude-Obsidian** in *Settings → Community plugins*. BRAT keeps it updated when new releases come out.
+
+**Option B — manual download:**
+1. Open the [latest release](https://github.com/Danorete/obsidian-plugin/releases/latest) and download `main.js`, `manifest.json` and `styles.css`.
+2. Put them in `<your vault>/.obsidian/plugins/claude-obsidian/` (create the folder; `.obsidian` is hidden — on Mac press `Cmd+Shift+.` in Finder to show hidden files; on Windows tick *View → Hidden items*).
+3. Restart Obsidian and enable **Claude-Obsidian** in *Settings → Community plugins*.
+
+### Publishing a release (maintainer)
+Bump `version` in `manifest.json`, `package.json` and `versions.json`, merge to `main`, then create a tag with the same version (e.g. `0.3.0`, no `v`) — on GitHub: *Releases → Draft a new release → Choose a tag → type 0.3.0 → Publish*. The **Release** workflow builds and attaches the three files automatically.
+
+### Building from source (developers)
 ```bash
 npm install
 ```
-
 ```bash
 npm run build
 ```
+For live development, symlink this folder into `.obsidian/plugins/claude-obsidian`, run `npm run dev`, and use the *Hot Reload* plugin.
 
-Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/claude-obsidian/`, reload Obsidian, and turn on **Claude-Obsidian** in *Settings → Community plugins*.
+### Projects & GitHub
+| Command | What it does |
+|---|---|
+| **Open project dashboard** (▦ ribbon) | A live sidebar board of every note in `Projects/`. Cards are grouped by the `status` property (default order *Active → Blocked → Shipped*; others go under *Other*), sorted by `priority` (high/medium/low or 1/2/3), and show a progress bar from `- [ ]` / `- [x]` tasks (`[-]` cancelled and `[>]` forwarded don't count). Click a card to open it (Ctrl/Cmd-click for a new tab), click a group title to collapse it. Updates automatically as you edit. Optionally hide the last group (Shipped). |
+| **Import GitHub repo / PR / issue as a note** | Paste a URL (or `owner/repo`, `owner/repo#12`) and get a note in `GitHub/` with frontmatter (`url`, `repo`, `type`, `status`, `created`), key facts (stars, language, topics — or branch, +/− lines, changed files, reviewers for PRs), the description or README, and a `## Review Notes` section. Importing the same URL again opens the existing note. The note layout is a customizable template in settings. Public repos need no token; add a read-only personal access token for private repos and higher rate limits. |
 
-For development, symlink this folder into `.obsidian/plugins/claude-obsidian`, run `npm run dev`, and use the *Hot Reload* plugin.
+Example project note:
+```markdown
+---
+status: Active
+priority: high
+---
+- [x] Collect data
+- [ ] Clean data
+- [ ] Build dashboard
+```
 
 ## AI setup
 
@@ -55,7 +82,7 @@ OLLAMA_ORIGINS="app://obsidian.md*" ollama serve
 
 ## Privacy
 
-Data leaves your computer only when you run an **AI** command or send a chat message, and only to the provider you chose: Anthropic, or your own machine for Ollama. What's sent is the current note, the top-matching notes, your selection, or a CSV sample. Every other feature is fully offline. Your API key is stored in `.obsidian/plugins/claude-obsidian/data.json`, so don't commit or publicly sync that file.
+Data leaves your computer only when you run an **AI** command or send a chat message, and only to the provider you chose: Anthropic, or your own machine for Ollama. What's sent is the current note, the top-matching notes, your selection, or a CSV sample. The GitHub importer only contacts api.github.com, and only when you import something. Every other feature is fully offline. Your API key and GitHub token are stored in `.obsidian/plugins/claude-obsidian/data.json`, so don't commit or publicly sync that file.
 
 ## Project layout
 
@@ -73,8 +100,10 @@ src/
     quickLog.ts           quick log modal
     frontmatterBatch.ts   batch frontmatter updater
     carryForward.ts       daily-note task carry-forward
+    projectDashboard.ts   project health sidebar view
+    githubNotes.ts        GitHub repo / PR / issue importer
   lib/                    pure logic with no Obsidian imports (unit-tested)
-    table.ts  tasks.ts  snippets.ts  frontmatter.ts
+    table.ts  tasks.ts  snippets.ts  frontmatter.ts  projects.ts  github.ts
 test/                     node:test unit tests → npm test
 ```
 
@@ -88,6 +117,6 @@ npm test
 npm run build
 ```
 
-`npm test` runs 16 unit tests covering the CSV/JSON parser, task carry-forward, snippet extraction and frontmatter rules. `npm run build` type-checks and bundles the plugin.
+`npm test` runs 22 unit tests covering the CSV/JSON parser, task carry-forward, snippet extraction, frontmatter rules, project grouping and GitHub URL parsing. GitHub Actions runs the tests and build on every pull request. `npm run build` type-checks and bundles the plugin.
 
 > Note: if you ever submit to the Obsidian community plugin directory, its guidelines ask that plugin IDs and names not contain "obsidian", so you'd need to rename the ID then.
