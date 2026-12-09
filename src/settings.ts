@@ -50,6 +50,8 @@ export interface PluginSettings {
   gpaAPlus: number;
   bulletBankPath: string;
   readmeFolder: string;
+  staleTaskDays: number;
+  staleTaskIgnore: string;
   // @@fields
 }
 
@@ -92,6 +94,8 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   gpaAPlus: 4.0,
   bulletBankPath: "04 Job Search/Resume Bullet Bank.md",
   readmeFolder: "",
+  staleTaskDays: 14,
+  staleTaskIgnore: "Templates",
   // @@defaults
 };
 
