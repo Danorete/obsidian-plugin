@@ -11,6 +11,7 @@ import { ProjectDashboardView, DASHBOARD_VIEW_TYPE, registerProjectDashboard } f
 import { registerGitHubNotes } from "./features/githubNotes";
 import { registerJobAnalytics } from "./features/jobAnalytics";
 import { registerFollowUps } from "./features/followUps";
+import { registerAutoTimeline } from "./features/autoTimeline";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -46,6 +47,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerGitHubNotes(this);
     registerJobAnalytics(this);
     registerFollowUps(this);
+    registerAutoTimeline(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */

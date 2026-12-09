@@ -40,6 +40,7 @@ export interface PluginSettings {
   followUpDays: number;
   followUpStatusBar: boolean;
   followUpUnanswered: boolean;
+  autoTimeline: boolean;
   // @@fields
 }
 
@@ -72,6 +73,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   followUpDays: 14,
   followUpStatusBar: true,
   followUpUnanswered: true,
+  autoTimeline: true,
   // @@defaults
 };
 
