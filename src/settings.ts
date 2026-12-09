@@ -35,6 +35,8 @@ export interface PluginSettings {
   githubFolder: string;
   githubToken: string;
   githubTemplate: string;
+  // Job search
+  jobStatsPath: string;
   // @@fields
 }
 
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   githubFolder: "GitHub",
   githubToken: "",
   githubTemplate: DEFAULT_GITHUB_TEMPLATE,
+  jobStatsPath: "Dashboards/Job Search Analytics.md",
   // @@defaults
 };
 
