@@ -41,6 +41,29 @@ export interface PluginSettings {
   githubFolder: string;
   githubToken: string;
   githubTemplate: string;
+  // Job search
+  jobStatsPath: string;
+  followUpDays: number;
+  followUpStatusBar: boolean;
+  followUpUnanswered: boolean;
+  autoTimeline: boolean;
+  duplicateIgnoreFolders: string;
+  applicationsFolder: string;
+  storyGapsPath: string;
+  cleanupKeepRaw: boolean;
+  cleanupMinRetention: number;
+  flashcardMode: string;
+  gpaAPlus: number;
+  bulletBankPath: string;
+  readmeFolder: string;
+  staleTaskDays: number;
+  staleTaskIgnore: string;
+  inboxFolder: string;
+  inboxIgnore: string;
+  propertySchema: string;
+  weeklyFolder: string;
+  weeklyFormat: string;
+  // @@fields
 }
 
 export const DEFAULT_SETTINGS: PluginSettings = {
@@ -72,6 +95,28 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   githubFolder: "GitHub",
   githubToken: "",
   githubTemplate: DEFAULT_GITHUB_TEMPLATE,
+  jobStatsPath: "Dashboards/Job Search Analytics.md",
+  followUpDays: 14,
+  followUpStatusBar: true,
+  followUpUnanswered: true,
+  autoTimeline: true,
+  duplicateIgnoreFolders: "06 Archive",
+  applicationsFolder: "04 Job Search/Applications",
+  storyGapsPath: "Dashboards/Story Gaps.md",
+  cleanupKeepRaw: true,
+  cleanupMinRetention: 85,
+  flashcardMode: "inline",
+  gpaAPlus: 4.0,
+  bulletBankPath: "04 Job Search/Resume Bullet Bank.md",
+  readmeFolder: "",
+  staleTaskDays: 14,
+  staleTaskIgnore: "Templates",
+  inboxFolder: "00 Inbox",
+  inboxIgnore: "Refresh log",
+  propertySchema: "",
+  weeklyFolder: "01 Daily/Weekly",
+  weeklyFormat: "gggg-[W]ww",
+  // @@defaults
 };
 
 /** Splits "a, b ,c" into ["a","b","c"]. */
@@ -79,14 +124,24 @@ export function splitList(s: string): string[] {
   return s.split(",").map((x) => x.trim()).filter(Boolean);
 }
 
-type StringKey = { [K in keyof PluginSettings]: PluginSettings[K] extends string ? K : never }[keyof PluginSettings];
+type KeysOfType<T> = { [K in keyof PluginSettings]: PluginSettings[K] extends T ? K : never }[keyof PluginSettings];
+type StringKey = KeysOfType<string>;
+type NumberKey = KeysOfType<number>;
+type BoolKey = KeysOfType<boolean>;
+
+/** A function that adds one feature's section to the settings tab. */
+export type SettingsSection = (tab: PluginSettingsTab) => void;
 
 export class PluginSettingsTab extends PluginSettingTab {
   constructor(app: App, private plugin: ClaudeObsidianPlugin) {
     super(app, plugin);
   }
 
-  private text(name: string, desc: string, key: StringKey, placeholder = "") {
+  heading(name: string) {
+    new Setting(this.containerEl).setName(name).setHeading();
+  }
+
+  text(name: string, desc: string, key: StringKey, placeholder = "") {
     new Setting(this.containerEl)
       .setName(name)
       .setDesc(desc)
@@ -98,7 +153,7 @@ export class PluginSettingsTab extends PluginSettingTab {
       );
   }
 
-  private number(name: string, desc: string, key: "maxTokens" | "maxTags" | "snippetMinLines" | "stubWords") {
+  number(name: string, desc: string, key: NumberKey) {
     new Setting(this.containerEl)
       .setName(name)
       .setDesc(desc)
@@ -109,6 +164,31 @@ export class PluginSettingsTab extends PluginSettingTab {
             this.plugin.settings[key] = n;
             await this.plugin.saveSettings();
           }
+        })
+      );
+  }
+
+  toggle(name: string, desc: string, key: BoolKey, onChange?: () => void) {
+    new Setting(this.containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .addToggle((t) =>
+        t.setValue(this.plugin.settings[key]).onChange(async (v) => {
+          this.plugin.settings[key] = v;
+          await this.plugin.saveSettings();
+          onChange?.();
+        })
+      );
+  }
+
+  dropdown(name: string, desc: string, key: StringKey, options: Record<string, string>) {
+    new Setting(this.containerEl)
+      .setName(name)
+      .setDesc(desc)
+      .addDropdown((d) =>
+        d.addOptions(options).setValue(this.plugin.settings[key]).onChange(async (v) => {
+          this.plugin.settings[key] = v as never;
+          await this.plugin.saveSettings();
         })
       );
   }
@@ -175,7 +255,8 @@ export class PluginSettingsTab extends PluginSettingTab {
           await this.plugin.saveSettings();
         })
       );
-    this.text("Flashcard folder", "Where generated flashcard / quiz notes are saved.", "flashcardFolder", "Flashcards");
+    this.dropdown("Flashcards go…", "Inline adds a '## Flashcards' section (tagged #flashcards/<class>) to the note itself, so Spaced Repetition picks it up as a per-class deck.", "flashcardMode", { inline: "Inline, in the note", separate: "In a separate note" });
+    this.text("Flashcard folder", "Where separate flashcard / quiz notes are saved.", "flashcardFolder", "Flashcards");
 
     // ----- Quick log -----
     new Setting(containerEl).setName("Quick log").setHeading();
@@ -276,5 +357,8 @@ export class PluginSettingsTab extends PluginSettingTab {
           this.display();
         })
       );
+
+    // Feature sections registered by modules.
+    for (const section of this.plugin.settingSections) section(this);
   }
 }

@@ -1,6 +1,7 @@
 import { Editor, FuzzySuggestModal, getAllTags, Menu, normalizePath, Notice, TFile } from "obsidian";
 import type ClaudeObsidianPlugin from "../main";
 import { askLLM, extractJson } from "../llm";
+import { writeInlineFlashcards } from "./flashcards";
 import { ANALYZE_DATA_SYSTEM, EXPLAIN_CODE_SYSTEM, FLASHCARD_SYSTEM, SUMMARIZE_SYSTEM } from "../prompts";
 
 const SUMMARY_HEADER = "> [!summary] AI summary";
@@ -169,6 +170,11 @@ async function makeFlashcards(plugin: ClaudeObsidianPlugin, file: TFile) {
       [{ role: "user", content: `Notes titled "${file.basename}":\n\n${body.slice(0, MAX_INPUT_CHARS)}` }],
       { maxTokens: Math.max(settings.maxTokens, 3000) }
     );
+    if (settings.flashcardMode === "inline") {
+      await writeInlineFlashcards(plugin, file, reply);
+      new Notice("Flashcards added to this note.");
+      return;
+    }
     const folder = normalizePath(settings.flashcardFolder);
     await plugin.ensureFolder(folder);
     const path = plugin.uniquePath(`${folder}/${file.basename} - Flashcards.md`);

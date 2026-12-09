@@ -1,6 +1,8 @@
 import { App, Modal, moment, normalizePath, Notice, requestUrl, Setting, TFile } from "obsidian";
 import type ClaudeObsidianPlugin from "../main";
-import { GitHubTarget, parseGitHubUrl, renderTemplate, safeFileName } from "../lib/github";
+import { formatGitHubSection, GitHubTarget, parseGitHubUrl, renderTemplate, repoKey, safeFileName } from "../lib/github";
+import { replaceSection } from "../lib/sections";
+import { notesOfType } from "../vaultData";
 
 const API = "https://api.github.com";
 const README_CHARS = 4000;
@@ -12,6 +14,88 @@ export function registerGitHubNotes(plugin: ClaudeObsidianPlugin) {
     id: "import-github",
     name: "Import GitHub repo / PR / issue as a note",
     callback: () => new GitHubImportModal(plugin.app, plugin).open(),
+  });
+
+  plugin.addCommand({
+    id: "refresh-project-github",
+    name: "Refresh current project from GitHub",
+    checkCallback: (checking) => {
+      const file = plugin.app.workspace.getActiveFile();
+      const repo = file && repoKey(plugin.app.metadataCache.getFileCache(file)?.frontmatter?.repo);
+      if (!file || !repo) return false;
+      if (!checking) {
+        refreshProjectNote(plugin, file)
+          .then(() => new Notice(`Updated ${file.basename} from GitHub.`))
+          .catch((e) => plugin.showError(e));
+      }
+      return true;
+    },
+  });
+
+  plugin.addCommand({
+    id: "refresh-all-projects-github",
+    name: "Refresh all projects from GitHub",
+    callback: () => refreshAllProjects(plugin),
+  });
+}
+
+/** Project notes (type: project) that have a GitHub `repo` property. */
+function projectsWithRepo(plugin: ClaudeObsidianPlugin) {
+  return notesOfType(plugin.app, "project").filter((n) => repoKey(n.fm.repo));
+}
+
+async function refreshAllProjects(plugin: ClaudeObsidianPlugin) {
+  const projects = projectsWithRepo(plugin);
+  if (!projects.length) return new Notice("No project notes with a GitHub `repo` property.");
+  const notice = new Notice(`Refreshing ${projects.length} projects from GitHub…`, 0);
+  let ok = 0;
+  const failed: string[] = [];
+  for (const p of projects) {
+    try {
+      await refreshProjectNote(plugin, p.file);
+      ok++;
+    } catch (e) {
+      failed.push(`${p.file.basename}: ${e instanceof Error ? e.message : e}`);
+      if (String(e).includes("rate limit")) break; // no point continuing
+    }
+  }
+  notice.hide();
+  new Notice(`Updated ${ok} project(s).${failed.length ? ` ${failed.length} failed — see console.` : ""}`, 8000);
+  if (failed.length) console.warn("[Claude-Obsidian] GitHub refresh failures:\n" + failed.join("\n"));
+}
+
+/** Writes a "## GitHub" section (before "## Log" if present) and a `last_push` property. */
+export async function refreshProjectNote(plugin: ClaudeObsidianPlugin, file: TFile) {
+  const repo = repoKey(plugin.app.metadataCache.getFileCache(file)?.frontmatter?.repo);
+  if (!repo) throw new Error(`${file.basename} has no GitHub repo property.`);
+  const base = `/repos/${repo}`;
+  const r = await gh(plugin, base);
+  const [languages, commits, pulls] = await Promise.all([
+    gh(plugin, `${base}/languages`).catch(() => ({})),
+    gh(plugin, `${base}/commits?per_page=5`).catch(() => []),
+    gh(plugin, `${base}/pulls?state=open&per_page=10`).catch(() => []),
+  ]);
+  const body = formatGitHubSection({
+    fullName: r.full_name,
+    url: r.html_url,
+    pushedAt: date(r.pushed_at),
+    stars: r.stargazers_count ?? 0,
+    forks: r.forks_count ?? 0,
+    openIssues: Math.max(0, (r.open_issues_count ?? 0) - (Array.isArray(pulls) ? pulls.length : 0)),
+    archived: !!r.archived,
+    languages,
+    commits: (Array.isArray(commits) ? commits : []).map((c: any) => ({
+      date: date(c.commit?.author?.date),
+      message: c.commit?.message ?? "",
+      sha: c.sha,
+      url: c.html_url,
+    })),
+    pulls: (Array.isArray(pulls) ? pulls : []).map((p: any) => ({ number: p.number, title: p.title, url: p.html_url })),
+    today: moment().format("YYYY-MM-DD"),
+  });
+  await plugin.app.vault.process(file, (c) => replaceSection(c, "## GitHub", body, "## Log"));
+  await plugin.app.fileManager.processFrontMatter(file, (fm) => {
+    fm.last_push = date(r.pushed_at);
   });
 }
 
@@ -76,7 +160,7 @@ class GitHubImportModal extends Modal {
 
 // ---------- GitHub API ----------
 
-async function gh(plugin: ClaudeObsidianPlugin, path: string, raw = false): Promise<any> {
+export async function gh(plugin: ClaudeObsidianPlugin, path: string, raw = false): Promise<any> {
   const headers: Record<string, string> = {
     Accept: raw ? "application/vnd.github.raw+json" : "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
@@ -113,6 +197,15 @@ interface NoteData {
 
 export async function importTarget(plugin: ClaudeObsidianPlugin, target: GitHubTarget): Promise<TFile> {
   const { app, settings } = plugin;
+  if (target.kind === "repo") {
+    const key = `${target.owner}/${target.repo}`.toLowerCase();
+    const project = projectsWithRepo(plugin).find((p) => repoKey(p.fm.repo) === key);
+    if (project) {
+      await refreshProjectNote(plugin, project.file);
+      new Notice(`${project.file.basename} already tracks this repo — refreshed its GitHub section.`);
+      return project.file;
+    }
+  }
   let data: NoteData;
   if (target.kind === "repo") data = await repoNote(plugin, target.owner, target.repo);
   else if (target.kind === "pull") data = await pullNote(plugin, target.owner, target.repo, target.number);
