@@ -20,6 +20,7 @@ import { registerLectureCleanup } from "./features/lectureCleanup";
 import { registerFlashcardQuiz } from "./features/flashcards";
 import { registerExamPrep } from "./features/examPrep";
 import { registerGrades } from "./features/grades";
+import { registerSkillsMatrix } from "./features/skillsMatrix";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -64,6 +65,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerFlashcardQuiz(this);
     registerExamPrep(this);
     registerGrades(this);
+    registerSkillsMatrix(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */

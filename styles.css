@@ -121,3 +121,9 @@
 .co-calc-field { display: flex; flex-direction: column; gap: 2px; font-size: var(--font-ui-small); color: var(--text-muted); }
 .co-calc-field input { width: 9em; }
 .co-calc-out { flex-basis: 100%; font-weight: 600; }
+
+/* Skills evidence */
+.co-skills-table td:first-child, .co-skills-table th:first-child { text-align: left; }
+.co-skill-proven { color: var(--text-success); }
+.co-skill-thin { color: var(--text-warning); }
+.co-skill-no-proof { color: var(--text-error); }
