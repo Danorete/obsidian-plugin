@@ -54,6 +54,7 @@ export interface PluginSettings {
   staleTaskIgnore: string;
   inboxFolder: string;
   inboxIgnore: string;
+  propertySchema: string;
   // @@fields
 }
 
@@ -100,6 +101,7 @@ export const DEFAULT_SETTINGS: PluginSettings = {
   staleTaskIgnore: "Templates",
   inboxFolder: "00 Inbox",
   inboxIgnore: "Refresh log",
+  propertySchema: "",
   // @@defaults
 };
 

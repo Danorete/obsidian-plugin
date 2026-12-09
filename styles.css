@@ -139,3 +139,10 @@
 .co-inbox-row { margin: 6px 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .co-inbox-props { font-size: var(--font-ui-small); color: var(--text-muted); }
 .co-inbox-buttons { display: flex; gap: 8px; margin-top: 6px; }
+
+/* Property checker */
+.co-schema-input { width: 100%; font-family: var(--font-monospace); font-size: var(--font-ui-smaller); }
+.co-warn { color: var(--text-error); }
+.co-issue-group { margin: 6px 0; }
+.co-issue-group summary { cursor: pointer; font-weight: 600; }
+.co-issue-row { display: flex; align-items: center; gap: 8px; padding: 2px 0 2px 16px; flex-wrap: wrap; }

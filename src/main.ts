@@ -25,6 +25,7 @@ import { registerBulletBank } from "./features/bulletBank";
 import { registerReadmeGenerator } from "./features/readmeGenerator";
 import { registerStaleTasks } from "./features/staleTasks";
 import { registerInboxSorter } from "./features/inboxSorter";
+import { registerPropertyChecker } from "./features/propertyChecker";
 
 export default class ClaudeObsidianPlugin extends Plugin {
   settings!: PluginSettings;
@@ -74,6 +75,7 @@ export default class ClaudeObsidianPlugin extends Plugin {
     registerReadmeGenerator(this);
     registerStaleTasks(this);
     registerInboxSorter(this);
+    registerPropertyChecker(this);
   }
 
   /** Redraws open dashboards (e.g. after a settings change). */
