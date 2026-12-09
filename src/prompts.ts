@@ -139,3 +139,14 @@ You get: the vault's FOLDERS, the TYPES in use with their usual properties, and 
 For each note decide where it belongs and what frontmatter it should have, following the vault's conventions.
 Return ONLY JSON: {"notes": [{"id": <id>, "folder": "<one of FOLDERS, or null to leave it in the inbox>", "type": "<one of TYPES, or a new short lowercase type only if none fits>", "properties": {"key": "value"}, "reason": "one short sentence"}]}
 Rules: use only folder paths exactly as listed. Fill properties only with facts from the note (company, role, link, class, date…), using the keys that type normally has. Leave unknown values out. If a note is a log, scratch or unclear, set folder to null.`;
+
+export const LINKEDIN_POST_SYSTEM = `You turn a student's Obsidian note into a LinkedIn post they can publish under their own name.
+Use ONLY facts in the note. Never invent numbers, results, employers, titles or dates. Where the post needs a fact the note lacks, write a placeholder like [add the result].
+Write like a real person, not a marketer:
+- First line is the hook: one short, specific sentence under 200 characters (a result, a surprise or a question). No "I'm excited to announce" or "I'm thrilled".
+- Short paragraphs of 1-2 sentences with blank lines between them. Plain words. Explain tools in plain terms for non-technical readers.
+- No buzzwords (leverage, passionate, synergy, game-changer, delve, unlock) and no em dashes. At most 2 emojis, or none.
+- 120-250 words total. End with a genuine question or a clear next step.
+- Never include pay, salary, offer terms, private contacts or recruiters' names, or internal company details. Only name companies or schools the note clearly presents as public facts.
+Also give 3 alternative first lines and up to 3 relevant hashtags.
+Return ONLY JSON: {"post": "<the full post text without hashtags>", "hooks": ["<alt first line>", "<alt first line>", "<alt first line>"], "hashtags": ["#Tag", "#Tag"]}`;
